@@ -1,0 +1,56 @@
+@startuml
+title MaCave - Séquence : archiver une bouteille et l'évaluer
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+
+' Notation du cours : chaque objet a une ligne de vie verticale, le temps
+' s'écoule de haut en bas, un message = un appel de méthode,
+' "create" = création d'un objet (new), alt = cadre "si / sinon".
+actor Utilisateur
+participant ":Routes" as Routes
+participant ":CaveService" as Service
+participant ":Evaluation" as Evaluation
+participant ":Bouteille" as Bouteille
+database ":Base de données" as Base
+
+Utilisateur -> Routes : valider la note et le commentaire
+Routes -> Service : archiver_bouteille(utilisateur_id, bouteille_id, note, commentaire)
+
+Service -> Service : valider la note (entier de 0 à 20)
+alt note invalide
+  Service --> Routes : DonneesInvalides
+  Routes --> Utilisateur : message d'erreur
+else note valide
+  create Evaluation
+  Service -> Evaluation : new(bouteille_id, note, commentaire)
+  Service -> Base : ouvrir la transaction
+  Service -> Base : chercher la bouteille de cet utilisateur
+  alt bouteille introuvable ou à un autre utilisateur
+    Service -> Base : annuler la transaction
+    Service --> Routes : AccesInterdit
+    Routes --> Utilisateur : page 404
+  else bouteille trouvée
+    create Bouteille
+    Service -> Bouteille : new(données de la bouteille)
+    Service -> Bouteille : marquer_archivee(date du jour)
+    alt bouteille déjà archivée
+      Bouteille --> Service : RegleMetier
+      Service -> Base : annuler la transaction
+      Service --> Routes : RegleMetier
+      Routes --> Utilisateur : message d'erreur
+    else bouteille en stock
+      Service -> Base : enregistrer le nouveau statut de la bouteille
+      Service -> Base : enregistrer l'évaluation
+      Service -> Base : valider la transaction
+      Service --> Routes : évaluation créée
+      Routes --> Utilisateur : message de succès, page historique
+    end
+  end
+end
+
+note over Service, Base
+  Les deux enregistrements sont dans une seule transaction :
+  tout réussit ou rien n'est conservé.
+end note
+
+@enduml

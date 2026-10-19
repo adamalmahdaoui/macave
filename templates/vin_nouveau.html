@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-success">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Ajouter une nouvelle référence au catalogue</h5>
+                <a href="{{ url_for('page_catalogue') }}" class="btn btn-sm btn-light text-success fw-bold">Retour au catalogue</a>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info small">
+                    <strong>Note :</strong> Ce vin sera visible par tous les utilisateurs de MaCave. Si la référence existe déjà (même domaine, cuvée, type, millésime et région), elle sera automatiquement réutilisée pour éviter les doublons.
+                </div>
+                
+                <form action="{{ url_for('nouveau_vin') }}" method="POST" enctype="multipart/form-data">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Domaine viticole <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="domaine" value="{{ valeurs.get('domaine', '') }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nom ou Cuvée <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="nom" value="{{ valeurs.get('nom', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Type <span class="text-danger">*</span></label>
+                            <select name="type" class="form-select" required>
+                                <option value="">Choisir...</option>
+                                {% for t in types_vin %}
+                                    <option value="{{ t }}" {% if valeurs.get('type') == t %}selected{% endif %}>{{ t | capitalize }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Millésime</label>
+                            <input type="number" class="form-control" name="millesime" min="1800" max="2100" value="{{ valeurs.get('millesime', '') }}" placeholder="Ex: 2015">
+                            <div class="form-text">Laissez vide si sans millésime.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Région <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="region" value="{{ valeurs.get('region', '') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description générale</label>
+                        <textarea class="form-control" name="description" rows="3">{{ valeurs.get('description', '') }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Photo de l'étiquette (optionnel, max 2 Mo)</label>
+                        <input type="file" class="form-control" name="photo" accept=".jpg,.jpeg,.png,.webp">
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100 fs-5">Enregistrer la référence</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

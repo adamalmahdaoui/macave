@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Bienvenue, {{ utilisateur.identifiant }} !</h2>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-primary shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Mon Stock</h5>
+                <p class="card-text display-6">{{ bord.nombre_bouteilles }} <small class="fs-6">bouteilles</small></p>
+                <p class="mb-0">{{ bord.nombre_references }} références distinctes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-success shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Mes Étagères</h5>
+                <p class="card-text display-6">{{ bord.nombre_etageres }}</p>
+                <p class="mb-0">
+                    Occupation : 
+                    {% if bord.occupation_globale is not none %}
+                        {{ bord.occupation_globale }} %
+                    {% else %}
+                        Aucune étagère
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card text-bg-info text-white shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Valeur estimée</h5>
+                <p class="card-text display-6">{{ bord.valeur_stock | euros }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{{ url_for('page_catalogue') }}" class="btn btn-primary">Chercher un vin au catalogue</a>
+    <a href="{{ url_for('liste_etageres') }}" class="btn btn-secondary">Gérer mes étagères</a>
+</div>
+{% endblock %}
