@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Connexion à MaCave</h4>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('connexion') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="identifiant" class="form-label">Identifiant</label>
+                        <input type="text" class="form-control" id="identifiant" name="identifiant" value="{{ valeurs.get('identifiant', '') }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="mot_de_passe" class="form-label">Mot de passe</label>
+                        <input type="password" class="form-control" id="mot_de_passe" name="mot_de_passe" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+                </form>
+                <div class="mt-3 text-center">
+                    <a href="{{ url_for('inscription') }}">Pas encore de compte ? S'inscrire.</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

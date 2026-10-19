@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('page_catalogue') }}" class="text-decoration-none">← Retour au catalogue</a>
+</div>
+
+<div class="row">
+    <!-- Colonne Infos -->
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm h-100">
+            {% if fiche.vin.photo %}
+                <img src="{{ url_for('static', filename=fiche.vin.photo) }}" class="card-img-top" alt="Étiquette" style="max-height: 250px; object-fit: contain; background: #f8f9fa; padding: 10px;">
+            {% endif %}
+            <div class="card-body">
+                <h3 class="card-title">{{ fiche.vin.domaine }}</h3>
+                <h5 class="text-muted">{{ fiche.vin.nom }}</h5>
+                <ul class="list-group list-group-flush mt-3">
+                    <li class="list-group-item"><strong>Type :</strong> {{ fiche.vin.type | capitalize }}</li>
+                    <li class="list-group-item"><strong>Millésime :</strong> {{ fiche.vin.millesime | millesime }}</li>
+                    <li class="list-group-item"><strong>Région :</strong> {{ fiche.vin.region }}</li>
+                    <li class="list-group-item">
+                        <strong>Note :</strong> 
+                        <span class="badge bg-warning text-dark fs-6">{{ fiche.vin.note_moyenne | note_moyenne }}</span>
+                    </li>
+                </ul>
+                {% if fiche.vin.description %}
+                    <p class="mt-3 card-text"><small>{{ fiche.vin.description }}</small></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Colonne Actions & Avis -->
+    <div class="col-md-7">
+        <!-- Mon Stock pour ce vin -->
+        <div class="card shadow-sm mb-4 border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Mes exemplaires en stock ({{ fiche.mes_exemplaires|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if fiche.mes_exemplaires %}
+                    <ul class="list-group mb-3">
+                        {% for b in fiche.mes_exemplaires %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>1x sur <strong>{{ b.etagere }}</strong> <small class="text-muted">(Acheté {{ b.prix_achat | euros }})</small></span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                <!-- Formulaire d'ajout direct (R7 atomique) -->
+                {% if etageres %}
+                <form action="{{ url_for('ajouter_bouteilles') }}" method="POST" class="row g-2 align-items-end bg-light p-2 rounded">
+                    <input type="hidden" name="vin_id" value="{{ fiche.vin.id }}">
+                    <input type="hidden" name="depuis" value="vin">
+                    <div class="col-md-4">
+                        <label class="form-label text-sm">Étagère cible</label>
+                        <select name="etagere_id" class="form-select form-select-sm" required>
+                            {% for e in etageres %}
+                                <option value="{{ e.id }}" {% if e.places_libres() == 0 %}disabled{% endif %}>
+                                    {{ e.nom }} (Libre : {{ e.places_libres() }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-sm">Quantité</label>
+                        <input type="number" name="quantite" class="form-control form-control-sm" min="1" value="1" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-sm">Prix/U (€)</label>
+                        <input type="number" name="prix_achat" class="form-control form-control-sm" step="0.01" min="0" value="0.00" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success btn-sm w-100">+ Ajouter</button>
+                    </div>
+                </form>
+                {% else %}
+                    <div class="alert alert-warning mb-0">Vous devez créer une étagère avant d'ajouter des bouteilles.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Avis de la communauté -->
+        <h5 class="mb-3">Avis de la communauté ({{ fiche.nb_evaluations }})</h5>
+        <div class="list-group shadow-sm">
+            {% for eval in fiche.evaluations %}
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1"><span class="badge bg-secondary">{{ eval.note }}/20</span> par {{ eval.auteur }}</h6>
+                        <small class="text-muted">{{ eval.date_sortie }}</small>
+                    </div>
+                    {% if eval.commentaire %}
+                        <p class="mb-1 mt-2 text-dark">{{ eval.commentaire }}</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="list-group-item text-muted">Aucun avis pour l'instant. Buvez-le et soyez le premier !</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

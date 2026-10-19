@@ -1,0 +1,81 @@
+@startuml
+title MaCave - Annexe : schéma relationnel (SQLite, hors UML)
+skinparam shadowing false
+hide circle
+
+entity "utilisateur" as utilisateur {
+  * id : INTEGER <<PK>>
+  --
+  * identifiant : TEXT <<UNIQUE>>
+  * email : TEXT <<UNIQUE>>
+  * mot_de_passe_hash : TEXT
+}
+
+entity "cave" as cave {
+  * id : INTEGER <<PK>>
+  --
+  * utilisateur_id : INTEGER <<FK, UNIQUE>>
+}
+
+entity "etagere" as etagere {
+  * id : INTEGER <<PK>>
+  --
+  * cave_id : INTEGER <<FK>>
+  * nom : TEXT
+  * capacite : INTEGER
+  --
+  UNIQUE (cave_id, nom)
+  CHECK capacite > 0
+}
+
+entity "vin" as vin {
+  * id : INTEGER <<PK>>
+  --
+  * domaine : TEXT
+  * nom : TEXT
+  * type : TEXT
+  millesime : INTEGER
+  * region : TEXT
+  description : TEXT
+  photo : TEXT
+  * cle_identite : TEXT <<UNIQUE>>
+}
+
+entity "bouteille" as bouteille {
+  * id : INTEGER <<PK>>
+  --
+  * vin_id : INTEGER <<FK>>
+  * cave_id : INTEGER <<FK>>
+  etagere_id : INTEGER <<FK>>
+  * prix_achat : REAL
+  * date_ajout : TEXT
+  * statut : TEXT
+  date_sortie : TEXT
+  --
+  CHECK en_stock avec etagere_id
+  OU archivee sans etagere_id
+}
+
+entity "evaluation" as evaluation {
+  * id : INTEGER <<PK>>
+  --
+  * bouteille_id : INTEGER <<FK, UNIQUE>>
+  * note : INTEGER
+  commentaire : TEXT
+  --
+  CHECK note entre 0 et 20
+}
+
+utilisateur ||--o| cave : possède
+cave ||--o{ etagere : contient
+cave ||--o{ bouteille : détient
+vin ||--o{ bouteille : référence
+etagere |o--o{ bouteille : range
+bouteille ||--o| evaluation : donne lieu à
+
+note bottom of bouteille
+  cave_id est nécessaire : une bouteille archivée n'a plus
+  d'étagère mais garde son propriétaire.
+end note
+
+@enduml

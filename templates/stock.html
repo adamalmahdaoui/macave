@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Mon Stock Actif</h2>
+
+<div class="table-responsive bg-white shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Domaine & Nom</th>
+                <th>Millésime</th>
+                <th>Emplacement</th>
+                <th>Prix</th>
+                <th class="text-end">Actions (par bouteille)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bouteilles %}
+            <tr>
+                <td>
+                    <span class="fw-bold">{{ b.domaine }}</span><br>
+                    <small class="text-muted">{{ b.nom }}</small>
+                </td>
+                <td>{{ b.millesime | millesime }}</td>
+                <td><span class="badge bg-info text-dark">{{ b.etagere }}</span></td>
+                <td>{{ b.prix_achat | euros }}</td>
+                <td class="text-end">
+                    <!-- Actions dropdown pour gagner de la place -->
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                            Gérer
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <form action="{{ url_for('retirer_bouteille', bouteille_id=b.bouteille_id) }}" method="POST">
+                                    <button class="dropdown-item text-danger" onclick="return confirm('Retirer définitivement cette bouteille sans l\'archiver ?')">Retrait définitif</button>
+                                </form>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><button class="dropdown-item text-success" data-bs-toggle="modal" data-bs-target="#modalArchiver{{ b.bouteille_id }}">Déguster & Archiver</button></li>
+                        </ul>
+                    </div>
+                </td>
+            </tr>
+
+            <!-- Modal Archivage propre à cette bouteille -->
+            <div class="modal fade" id="modalArchiver{{ b.bouteille_id }}" tabindex="-1">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <form action="{{ url_for('archiver_bouteille', bouteille_id=b.bouteille_id) }}" method="POST">
+                      <div class="modal-header">
+                        <h5 class="modal-title">Dégustation - {{ b.domaine }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body">
+                          <p class="text-muted small">La bouteille va quitter l'étagère <strong>{{ b.etagere }}</strong> pour rejoindre votre historique.</p>
+                          <div class="mb-3">
+                              <label class="form-label">Note / 20 <span class="text-danger">*</span></label>
+                              <input type="number" class="form-control" name="note" min="0" max="20" required>
+                          </div>
+                          <div class="mb-3">
+                              <label class="form-label">Commentaire (public)</label>
+                              <textarea class="form-control" name="commentaire" rows="3"></textarea>
+                          </div>
+                      </div>
+                      <div class="modal-footer">
+                          <button type="submit" class="btn btn-success">Archiver & Noter</button>
+                      </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center py-4">Votre stock est vide.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

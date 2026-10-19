@@ -1,0 +1,65 @@
+@startuml
+title MaCave - Séquence : ajouter plusieurs bouteilles identiques
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+
+actor Utilisateur
+participant ":Routes" as Routes
+participant ":CaveService" as Service
+participant ":EtagereDAO" as EtagereDAO
+participant ":Etagere" as Etagere
+participant ":VinDAO" as VinDAO
+participant ":BouteilleDAO" as BouteilleDAO
+
+Utilisateur -> Routes : valider étagère, vin, quantité et prix
+Routes -> Service : ajouter_bouteilles(utilisateur_id, etagere_id, vin_id, quantite, prix)
+
+Service -> Service : valider la quantité (entier > 0) et le prix (>= 0)
+alt saisie invalide
+  Service --> Routes : DonneesInvalides
+  Routes --> Utilisateur : message d'erreur
+else saisie valide
+  Service -> Service : ouvrir la transaction
+  Service -> EtagereDAO : trouver_de_utilisateur(utilisateur_id, etagere_id)
+  alt aucune étagère trouvée
+    EtagereDAO --> Service : rien
+    Service -> Service : annuler la transaction
+    Service --> Routes : AccesInterdit
+    Routes --> Utilisateur : page 404
+  else étagère de l'utilisateur
+    create Etagere
+    EtagereDAO -> Etagere : new(ligne, occupation calculée)
+    EtagereDAO --> Service : etagere
+    Service -> VinDAO : existe(vin_id)
+    alt vin inconnu
+      VinDAO --> Service : faux
+      Service -> Service : annuler la transaction
+      Service --> Routes : DonneesInvalides
+      Routes --> Utilisateur : message d'erreur
+    else vin existant
+      VinDAO --> Service : vrai
+      Service -> Etagere : peut_accueillir(quantite)
+      alt capacité insuffisante
+        Etagere --> Service : faux
+        Service -> Service : annuler la transaction
+        Service --> Routes : RegleMetier "Capacité dépassée"
+        Routes --> Utilisateur : message d'erreur, aucune bouteille ajoutée
+      else capacité suffisante
+        Etagere --> Service : vrai
+        loop quantité fois
+          Service -> BouteilleDAO : creer(vin_id, cave_id, etagere_id, prix, date)
+        end
+        Service -> Service : valider la transaction
+        Service --> Routes : identifiants des bouteilles créées
+        Routes --> Utilisateur : message de succès
+      end
+    end
+  end
+end
+
+note over Service, BouteilleDAO
+  Une seule référence de vin et N exemplaires :
+  les N bouteilles pointent vers le même vin.
+end note
+
+@enduml

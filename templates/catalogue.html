@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Catalogue de la communauté</h2>
+    <a href="{{ url_for('nouveau_vin') }}" class="btn btn-success">+ Nouvelle Référence</a>
+</div>
+
+<!-- Formulaire de filtres et tri -->
+<form method="GET" class="card shadow-sm mb-4">
+    <div class="card-body d-flex flex-wrap gap-3 align-items-end">
+        <div>
+            <label class="form-label">Recherche</label>
+            <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Domaine, nom...">
+        </div>
+        <div>
+            <label class="form-label">Type</label>
+            <select name="type" class="form-select">
+                <option value="">Tous les types</option>
+                {% for t in types_vin %}
+                    <option value="{{ t }}" {% if t == type_vin %}selected{% endif %}>{{ t | capitalize }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label">Trier par</label>
+            <select name="tri" class="form-select">
+                {% for valeur, libelle in choix_tri_vins %}
+                    <option value="{{ valeur }}" {% if valeur == tri %}selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label">Ordre</label>
+            <select name="ordre" class="form-select">
+                <option value="asc" {% if ordre == 'asc' %}selected{% endif %}>Croissant</option>
+                <option value="desc" {% if ordre == 'desc' %}selected{% endif %}>Décroissant</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        <a href="{{ url_for('page_catalogue') }}" class="btn btn-outline-secondary">Réinitialiser</a>
+    </div>
+</form>
+
+<div class="table-responsive bg-white shadow-sm rounded">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Domaine</th>
+                <th>Nom (Cuvée)</th>
+                <th>Type</th>
+                <th>Millésime</th>
+                <th>Région</th>
+                <th>Note Communauté</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vins %}
+            <tr>
+                <td class="fw-bold">{{ v.domaine }}</td>
+                <td>{{ v.nom }}</td>
+                <td><span class="badge bg-secondary">{{ v.type | capitalize }}</span></td>
+                <td>{{ v.millesime | millesime }}</td>
+                <td>{{ v.region }}</td>
+                <td>
+                    <span class="badge {% if v.note_moyenne %}bg-warning text-dark{% else %}bg-light text-dark border{% endif %}">
+                        {{ v.note_moyenne | note_moyenne }}
+                    </span>
+                    <small class="text-muted d-block">({{ v.nb_evaluations }} avis)</small>
+                </td>
+                <td>
+                    <a href="{{ url_for('fiche_vin', vin_id=v.id) }}" class="btn btn-sm btn-outline-primary">Voir Fiche</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center py-4">Aucun vin trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
