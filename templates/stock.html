@@ -1,81 +1,53 @@
 {% extends "base.html" %}
+{% from "_outils.html" import filtres, type_vin, note, actions_bouteille %}
+{% block titre %}Mon stock{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Mon Stock Actif</h2>
+<div class="titre-page">
+    <h1>Mon stock</h1>
+    <p class="discret">{{ bouteilles | length }} bouteille(s)</p>
+</div>
 
-<div class="table-responsive bg-white shadow-sm rounded">
-    <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
+{{ filtres(url_for('page_stock'), choix_tri_stock, q, type_vin, tri, ordre, types_vin) }}
+
+<div class="tableau-defile">
+    <table>
+        <thead>
             <tr>
-                <th>Domaine & Nom</th>
-                <th>Millésime</th>
-                <th>Emplacement</th>
-                <th>Prix</th>
-                <th class="text-end">Actions (par bouteille)</th>
+                <th scope="col">Vin</th>
+                <th scope="col">Type</th>
+                <th scope="col">Millésime</th>
+                <th scope="col">Région</th>
+                <th scope="col">Étagère</th>
+                <th scope="col" class="nombre">Prix d'achat</th>
+                <th scope="col">Note communauté</th>
+                <th scope="col">Actions</th>
             </tr>
         </thead>
         <tbody>
             {% for b in bouteilles %}
             <tr>
                 <td>
-                    <span class="fw-bold">{{ b.domaine }}</span><br>
-                    <small class="text-muted">{{ b.nom }}</small>
+                    <a href="{{ url_for('fiche_vin', vin_id=b.vin_id) }}">{{ b.domaine }}</a>
+                    <span class="sous-titre">{{ b.nom }}, n° {{ b.bouteille_id }}</span>
                 </td>
+                <td>{{ type_vin(b.type) }}</td>
                 <td>{{ b.millesime | millesime }}</td>
-                <td><span class="badge bg-info text-dark">{{ b.etagere }}</span></td>
-                <td>{{ b.prix_achat | euros }}</td>
-                <td class="text-end">
-                    <!-- Actions dropdown pour gagner de la place -->
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
-                            Gérer
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li>
-                                <form action="{{ url_for('retirer_bouteille', bouteille_id=b.bouteille_id) }}" method="POST">
-                                    <button class="dropdown-item text-danger" onclick="return confirm('Retirer définitivement cette bouteille sans l\'archiver ?')">Retrait définitif</button>
-                                </form>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><button class="dropdown-item text-success" data-bs-toggle="modal" data-bs-target="#modalArchiver{{ b.bouteille_id }}">Déguster & Archiver</button></li>
-                        </ul>
-                    </div>
-                </td>
+                <td>{{ b.region }}</td>
+                <td><a href="{{ url_for('page_etagere', etagere_id=b.etagere_id) }}">{{ b.etagere }}</a></td>
+                <td class="nombre">{{ b.prix_achat | euros }}</td>
+                <td>{{ note(b.note_moyenne) }}</td>
+                <td>{{ actions_bouteille(b.bouteille_id, b.prix_achat, b.etagere_id, etageres) }}</td>
             </tr>
-
-            <!-- Modal Archivage propre à cette bouteille -->
-            <div class="modal fade" id="modalArchiver{{ b.bouteille_id }}" tabindex="-1">
-              <div class="modal-dialog">
-                <div class="modal-content">
-                  <form action="{{ url_for('archiver_bouteille', bouteille_id=b.bouteille_id) }}" method="POST">
-                      <div class="modal-header">
-                        <h5 class="modal-title">Dégustation - {{ b.domaine }}</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                      </div>
-                      <div class="modal-body">
-                          <p class="text-muted small">La bouteille va quitter l'étagère <strong>{{ b.etagere }}</strong> pour rejoindre votre historique.</p>
-                          <div class="mb-3">
-                              <label class="form-label">Note / 20 <span class="text-danger">*</span></label>
-                              <input type="number" class="form-control" name="note" min="0" max="20" required>
-                          </div>
-                          <div class="mb-3">
-                              <label class="form-label">Commentaire (public)</label>
-                              <textarea class="form-control" name="commentaire" rows="3"></textarea>
-                          </div>
-                      </div>
-                      <div class="modal-footer">
-                          <button type="submit" class="btn btn-success">Archiver & Noter</button>
-                      </div>
-                  </form>
-                </div>
-              </div>
-            </div>
             {% else %}
-            <tr>
-                <td colspan="5" class="text-center py-4">Votre stock est vide.</td>
-            </tr>
+            <tr><td colspan="8" class="vide">
+                {% if q or type_vin %}Aucune bouteille ne correspond à cette recherche.
+                {% else %}Votre stock est vide. Ajoutez des bouteilles depuis une <a href="{{ url_for('liste_etageres') }}">étagère</a>.{% endif %}
+            </td></tr>
             {% endfor %}
         </tbody>
     </table>
 </div>
+{# Une ligne par exemplaire : le tri par prix utilise le prix propre à chaque bouteille.
+   Valeurs absentes (vin sans millésime, vin non évalué) : toujours en fin de liste (_clause_tri dans persistance.py). #}
 {% endblock %}

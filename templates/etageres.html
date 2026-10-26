@@ -1,61 +1,40 @@
 {% extends "base.html" %}
+{% from "_outils.html" import casier %}
+{% block titre %}Mes étagères{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Mes Étagères</h2>
-    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalNouvelleEtagere">+ Nouvelle Étagère</button>
+<div class="titre-page">
+    <h1>Mes étagères</h1>
 </div>
 
-<div class="row">
+{% if etageres %}
+<div class="grille-etageres">
     {% for etagere in etageres %}
-    <div class="col-md-4 mb-3">
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">{{ etagere.nom }}</h5>
-                <p class="card-text">
-                    <strong>Occupation :</strong> {{ etagere.occupation }} / {{ etagere.capacite }}<br>
-                    <div class="progress mt-2">
-                        <div class="progress-bar {% if etagere.taux_occupation() >= 100 %}bg-danger{% endif %}" 
-                             role="progressbar" 
-                             style="width: {{ etagere.taux_occupation() }}%;">
-                        </div>
-                    </div>
-                </p>
-                <a href="{{ url_for('page_etagere', etagere_id=etagere.id) }}" class="btn btn-outline-primary btn-sm">Voir le contenu</a>
-            </div>
-        </div>
-    </div>
-    {% else %}
-    <div class="col-12">
-        <div class="alert alert-info">Vous n'avez pas encore d'étagère. Créez-en une pour commencer à stocker vos vins !</div>
-    </div>
+    <section class="bloc">
+        <h2><a href="{{ url_for('page_etagere', etagere_id=etagere.id) }}">{{ etagere.nom }}</a></h2>
+        {{ casier(etagere) }}
+        <a href="{{ url_for('page_etagere', etagere_id=etagere.id) }}" class="bouton petit secondaire" style="align-self:flex-start; margin-top:auto">Ouvrir l'étagère</a>
+    </section>
     {% endfor %}
 </div>
+{% else %}
+    <p class="bloc">Vous n'avez pas encore d'étagère. Créez la première ci-dessous.</p>
+{% endif %}
 
-<!-- Modal Création Étagère -->
-<div class="modal fade" id="modalNouvelleEtagere" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Créer une étagère</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <form action="{{ url_for('creer_etagere') }}" method="POST">
-          <div class="modal-body">
-              <div class="mb-3">
-                  <label class="form-label">Nom de l'étagère</label>
-                  <input type="text" class="form-control" name="nom" required>
-              </div>
-              <div class="mb-3">
-                  <label class="form-label">Capacité maximale</label>
-                  <input type="number" class="form-control" name="capacite" min="1" required>
-              </div>
-          </div>
-          <div class="modal-footer">
-              <button type="submit" class="btn btn-success">Créer</button>
-          </div>
-      </form>
+<form action="{{ url_for('creer_etagere') }}" method="post" class="bloc moyen">
+    <h2>Nouvelle étagère</h2>
+    <div class="ligne-champs deux">
+        <div class="champ">
+            <label for="nom">Nom <span class="obligatoire">*</span>
+                <span class="aide">Unique dans votre cave.</span></label>
+            <input type="text" id="nom" name="nom" required>
+        </div>
+        <div class="champ">
+            <label for="capacite">Capacité maximale <span class="obligatoire">*</span>
+                <span class="aide">Nombre de bouteilles, entier positif.</span></label>
+            <input type="number" id="capacite" name="capacite" min="1" step="1" required>
+        </div>
     </div>
-  </div>
-</div>
+    <button type="submit" class="bouton">Créer l'étagère</button>
+</form>
 {% endblock %}

@@ -1,115 +1,121 @@
-# MaCave - ETRS711 (Mini-projet Master Informatique)
+# MaCave
 
-**MaCave** est une application web multi-utilisateurs développée en Python (Flask) et SQLite. Elle permet à des amateurs de vin de gérer leur cave privée (étagères, stock, historique) et de partager leurs appréciations de dégustation avec la communauté.
+Application web de gestion collaborative d'une cave à vin. Mini-projet ETRS711
+(Conception et programmation orientée objet), Master.
 
-Ce projet a été réalisé dans le cadre de l'évaluation du module ETRS711 (Conception et programmation orientée objet d'une application web).
+Chaque utilisateur a une cave privée composée d'étagères. Il y range des
+bouteilles, les déplace, les retire ou les archive après dégustation avec une
+note et un commentaire. Le catalogue des vins et les avis sont partagés entre
+tous les utilisateurs connectés.
 
----
+Technologies : Python 3, Flask, SQLite, Jinja2, HTML et CSS (sans bibliothèque
+externe), pytest.
 
-## 🛠️ Installation et prérequis
+Les diagrammes UML (cas d'utilisation, classes, deux séquences, schéma
+relationnel) sont dans [docs/UML.md](docs/UML.md).
 
-Assurez-vous de disposer de **Python 3.8+** sur votre machine.
+## Installation
 
-1. **Cloner le dépôt :**
-   ```bash
-   git clone <URL_DU_DEPOT>
-   cd MaCave
-   ```
+Python 3.9 ou plus récent.
 
-2. **Créer et activer un environnement virtuel (recommandé) :**
-   * Sous Linux/macOS :
-     ```bash
-     python3 -m venv venv
-     source venv/bin/activate
-     ```
-   * Sous Windows :
-     ```bash
-     python -m venv venv
-     venv\Scripts\activate
-     ```
+```bash
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-3. **Installer les dépendances :**
-   ```bash
-   pip install -r requirements.txt
-   ```
+Sous Linux ou macOS, activer l'environnement avec `source venv/bin/activate`.
 
----
+## Initialiser la base
 
-## 🚀 Initialisation et Lancement
+La base `macave.db` et ses tables sont créées automatiquement au premier
+lancement, à partir de `schema.sql`.
 
-L'application gère automatiquement la création de la base de données relationnelle locale (`macave.db`) à son premier démarrage grâce au script `schema.sql`. Aucune action manuelle n'est requise.
+Pour repartir d'une base remplie avec le jeu de démonstration :
 
-**Pour lancer l'application :**
+```bash
+python demo.py
+```
+
+Attention : cette commande efface la base existante. Elle crée :
+
+- 2 comptes : `alice` / `motdepasse1` et `bob` / `motdepasse2` ;
+- 3 étagères, 4 vins, des exemplaires identiques (5 « Château Montelena » chez alice) ;
+- 3 évaluations du Château Montelena (16, 17 et 12) : la moyenne affichée est 15/20.
+
+## Lancer l'application
+
 ```bash
 python app.py
 ```
-Ouvrez ensuite votre navigateur à l'adresse : **http://127.0.0.1:5000**
 
-*Note sur la sécurité :* Si la variable d'environnement `MACAVE_SECRET_KEY` n'est pas définie, l'application génère une clé aléatoire à chaque lancement. Les sessions actives seront donc déconnectées en cas de redémarrage du serveur, ce qui est le comportement attendu pour un environnement de développement sans secret stocké dans le code.
+Puis ouvrir http://127.0.0.1:5000 dans un navigateur.
 
----
+La clé des sessions vient de la variable d'environnement `MACAVE_SECRET_KEY`.
+Si elle n'existe pas, une clé aléatoire est générée : les utilisateurs sont
+alors déconnectés à chaque redémarrage. Aucun secret n'est écrit dans le dépôt.
 
-## 🧪 Exécution des tests
+## Lancer les tests
 
-L'application est fournie avec une suite de tests automatisés couvrant les règles métier, les contrôles d'accès (règle R1) et la persistance des données.
-
-Pour lancer les tests avec `pytest` :
 ```bash
-pytest
-```
-Pour un affichage détaillé des tests exécutés :
-```bash
-pytest -v
+python -m pytest -v
 ```
 
----
+Les tests couvrent les règles métier (capacité, retrait, déplacement,
+archivage, moyenne), le contrôle d'accès, les données invalides, la persistance
+après redémarrage et les pages web.
 
-## 📐 Choix de conception et Architecture
+## Architecture
 
-L'application suit une **architecture 3-tiers stricte** respectant les principes de la POO :
+Quatre couches, chacune dans ses fichiers :
 
-1. **Couche Modèle (`models.py`) - Métier pur :**
-   Contient les *Dataclasses* Python (`Utilisateur`, `Vin`, `Bouteille`, `Etagere`, `Cave`). Ces classes ne sont pas anémiques : elles encapsulent les règles de gestion indépendantes de la base de données (ex: calcul de l'occupation d'une étagère, validation des notes, normalisation des chaînes pour éviter les doublons).
-2. **Couche Service (`services.py`) - Orchestration et Persistance :**
-   Cette couche gère les transactions SQLite et l'accès aux données. **Choix architectural fort :** nous n'utilisons pas d'ORM (Object-Relational Mapping). L'utilisation de requêtes SQL brutes permet un contrôle total sur l'atomicité des opérations complexes (ex: ajout multiple limitant les ajouts partiels) et sur les performances (sous-requêtes d'agrégation pour les notes moyennes). De plus, chaque méthode de service exige l'ID de l'utilisateur effectuant l'action pour garantir une vérification d'accès stricte côté serveur (Règle R1).
-3. **Couche Web (`app.py`) - Présentation :**
-   Gère uniquement le routage HTTP, les sessions, et l'interception des exceptions métier personnalisées (`AccesInterdit`, `RegleMetier`, `DonneesInvalides`) pour afficher des messages "Flash" explicites à l'utilisateur.
+| Couche | Fichiers | Rôle |
+|---|---|---|
+| Interface | `templates/`, `static/style.css` | Pages HTML et formulaires |
+| Web | `app.py` | Routes, sessions, lecture des formulaires, messages |
+| Métier | `models.py`, `services.py` | Classes et règles de gestion, sans SQL ni Flask |
+| Persistance | `persistance.py`, `db.py`, `schema.sql` | Tables, requêtes SQL, transactions |
 
----
+Une couche n'appelle que celle du dessous. Les règles de gestion sont testables
+sans base de données ni serveur web. Tout le SQL est dans `persistance.py`, avec
+une classe d'accès aux données (DAO) par table. Chaque opération qui écrit
+plusieurs lignes est une transaction : tout est enregistré, ou rien.
 
-## 🗄️ Modèle Relationnel
+## Modèle relationnel
 
-La base de données repose sur les principes suivants :
-* **utilisateur (1) -- (1) cave :** Un compte possède strictement une cave privée.
-* **cave (1) -- (N) etagere :** Une cave est composée de plusieurs étagères (nom unique par cave).
-* **vin (1) -- (N) bouteille :** **C'est le cœur du projet.** La table `vin` représente une référence du catalogue communautaire (domaine, nom, millésime), tandis que `bouteille` représente un exemplaire physique privé (prix, emplacement, statut).
-* **bouteille (1) -- (1) evaluation :** Une bouteille archivée peut posséder (au maximum) une évaluation, qui impacte le catalogue communautaire.
+Six tables : `utilisateur`, `cave`, `etagere`, `vin`, `bouteille`, `evaluation`.
 
-L'intégrité est garantie par la base de données (contraintes `CHECK`, `UNIQUE`, `FOREIGN KEY` activées via pragma).
+- Un utilisateur a une seule cave (`cave.utilisateur_id` unique).
+- `vin` est une référence partagée ; `bouteille` est un exemplaire physique privé.
+- Une bouteille en stock a une étagère ; une bouteille archivée n'en a plus (contrainte `CHECK`).
+- Une évaluation par bouteille archivée (`evaluation.bouteille_id` unique). L'auteur et le vin se retrouvent par la bouteille.
+- L'occupation d'une étagère et la note moyenne d'un vin sont calculées, jamais stockées.
 
----
+## Conventions retenues
 
-## 📖 Conventions retenues
+- **Doublons de vins** : l'identité d'un vin est domaine + nom + type + millésime + région.
+  Ces champs sont comparés sans majuscules, sans accents et sans espaces en trop
+  (`Vin.normaliser`). Le résultat forme une clé `cle_identite` unique dans la base.
+  Si la référence existe déjà, elle est réutilisée.
+- **Note moyenne** : somme des notes divisée par leur nombre. Chaque dégustation compte pour 1,
+  même si le même utilisateur goûte plusieurs fois le vin. Sans évaluation : « Non évalué ».
+- **Tri par prix** : chaque exemplaire est trié avec son propre prix (une ligne par bouteille).
+- **Valeurs absentes dans les tris** (vin sans millésime, vin non évalué) : toujours en fin de liste,
+  dans les deux sens.
+- **Historique** : la note est obligatoire à l'archivage, il n'y a donc pas de note absente.
+- **Informations modifiables d'une bouteille** : son prix d'achat et son étagère (par déplacement).
+  Une bouteille archivée ne peut plus être modifiée, retirée ou archivée à nouveau.
+- **Contrôle d'accès** : un objet d'un autre utilisateur donne une page 404, comme un objet
+  inexistant, pour ne pas révéler son existence.
+- **Mot de passe** : 8 caractères minimum, enregistré haché (Werkzeug).
 
-* **Séparation stricte Stock/Catalogue :** Les entités physiques (`bouteilles`) ne sont consultables que par leur propriétaire.
-* **Moyennes dynamiques :** La moyenne des notes d'un vin est calculée à la volée (par le moteur SQLite via `AVG`) pour assurer qu'elle soit toujours à jour. Sans évaluation, l'état remonté est `None` (affiché "Non évalué") et non 0.
-* **Tri :** Le tri des historiques sans valeur (ex: vins sans millésime) place toujours ces éléments en fin de liste, conformément aux bonnes pratiques d'ergonomie.
+## Limites connues
 
----
-
-## 🎭 Jeu de démonstration (pour l'évaluation)
-
-Pour tester pleinement les scénarios exigés par le sujet, voici la marche à suivre suggérée :
-
-1. **Création et Stockage :**
-   * Créez un compte "Alice".
-   * Dans "Mes Étagères", créez une étagère "Rouges" de capacité 10.
-   * Ajoutez un nouveau vin (ex: *Château Montelena, Cabernet Sauvignon, 1967*) et renseignez **5 bouteilles identiques**. Vérifiez que l'occupation passe à 5/10.
-   * Tentez d'ajouter 6 autres bouteilles de ce vin sur cette étagère : l'action doit être refusée (dépassement de capacité) sans aucun ajout partiel.
-2. **Archivage et Évaluation communautaire :**
-   * Depuis le stock, archivez l'une de ces bouteilles avec la note de 16/20 et un commentaire.
-   * Le stock passe à 4/10. L'historique d'Alice affiche cette dégustation.
-3. **Confidentialité et Multi-utilisateurs :**
-   * Déconnectez-vous et créez un compte "Bob".
-   * Vérifiez que le stock et le tableau de bord de Bob sont bien à zéro (il ne voit pas la cave d'Alice).
-   * Allez dans le "Catalogue" : Bob peut voir le vin créé par Alice. Sur la fiche du vin, il peut voir la note de 16/20 et le commentaire d'Alice, **sans** voir dans quelle étagère la bouteille était stockée ni son prix d'achat.
+- Pas de jeton CSRF ; le cookie de session est en `SameSite=Lax`.
+- Photo d'étiquette : seule l'extension est contrôlée, pas le contenu du fichier.
+  La photo ne peut être ajoutée qu'à la création de la référence.
+- Une référence de vin ne peut pas être modifiée ni supprimée après sa création.
+- `bouteille.cave_id` et `etagere.cave_id` ne sont pas reliés par une contrainte de la base ;
+  la couche métier garantit leur cohérence.
+- Les polices de caractères viennent de Google Fonts. Sans Internet, l'interface utilise
+  les polices du système et reste lisible.

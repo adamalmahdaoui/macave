@@ -1,52 +1,79 @@
 {% extends "base.html" %}
+{% from "_outils.html" import type_vin %}
+{% block titre %}Historique{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Mon Historique de Dégustation</h2>
-
-<div class="row">
-    {% for deg in degustations %}
-    <div class="col-md-6 mb-3">
-        <div class="card shadow-sm border-secondary">
-            <div class="card-header bg-secondary text-white d-flex justify-content-between">
-                <span>Le {{ deg.date_sortie }}</span>
-                <strong>Note : {{ deg.note }}/20</strong>
-            </div>
-            <div class="card-body">
-                <h5 class="card-title">{{ deg.domaine }} - {{ deg.nom }}</h5>
-                <h6 class="card-subtitle mb-2 text-muted">{{ deg.millesime | millesime }} (Acheté {{ deg.prix_achat | euros }})</h6>
-                <p class="card-text text-dark">
-                    {% if deg.commentaire %}
-                        « {{ deg.commentaire }} »
-                    {% else %}
-                        <em class="text-muted">Aucun commentaire.</em>
-                    {% endif %}
-                </p>
-                <!-- Bouton pour modifier son évaluation (R12) -->
-                <button class="btn btn-sm btn-outline-secondary mt-2" data-bs-toggle="collapse" data-bs-target="#edit{{ deg.evaluation_id }}">
-                    Modifier mon évaluation
-                </button>
-
-                <!-- Formulaire caché de modification -->
-                <div class="collapse mt-3" id="edit{{ deg.evaluation_id }}">
-                    <form action="{{ url_for('modifier_evaluation', evaluation_id=deg.evaluation_id) }}" method="POST" class="bg-light p-3 rounded">
-                        <div class="mb-2">
-                            <label class="form-label text-sm">Note</label>
-                            <input type="number" name="note" class="form-control form-control-sm" min="0" max="20" value="{{ deg.note }}" required>
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label text-sm">Commentaire</label>
-                            <textarea name="commentaire" class="form-control form-control-sm">{{ deg.commentaire or '' }}</textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    {% else %}
-    <div class="col-12">
-        <div class="alert alert-info">Vous n'avez pas encore archivé de bouteille.</div>
-    </div>
-    {% endfor %}
+<div class="titre-page">
+    <h1>Mes dégustations</h1>
+    <p class="discret">Historique privé. Seuls la note et le commentaire sont visibles par les autres.</p>
 </div>
+
+<form method="get" action="{{ url_for('page_historique') }}" class="bloc filtres">
+    <div class="champ">
+        <label for="tri">Trier par</label>
+        <select id="tri" name="tri">
+            {% for valeur, libelle in choix_tri_historique %}
+                <option value="{{ valeur }}" {% if valeur == tri %}selected{% endif %}>{{ libelle }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="champ">
+        <label for="ordre">Ordre</label>
+        <select id="ordre" name="ordre">
+            <option value="asc" {% if ordre == 'asc' %}selected{% endif %}>Croissant</option>
+            <option value="desc" {% if ordre == 'desc' %}selected{% endif %}>Décroissant</option>
+        </select>
+    </div>
+    <div class="actions"><button type="submit" class="bouton">Trier</button></div>
+</form>
+
+<div class="tableau-defile">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Date de sortie</th>
+                <th scope="col">Vin</th>
+                <th scope="col">Type</th>
+                <th scope="col">Millésime</th>
+                <th scope="col">Ma note</th>
+                <th scope="col">Mon commentaire</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in degustations %}
+            <tr>
+                <td>{{ d.date_sortie }}</td>
+                <td>
+                    <a href="{{ url_for('fiche_vin', vin_id=d.vin_id) }}">{{ d.domaine }}</a>
+                    <span class="sous-titre">{{ d.nom }}, achetée {{ d.prix_achat | euros }}</span>
+                </td>
+                <td>{{ type_vin(d.type) }}</td>
+                <td>{{ d.millesime | millesime }}</td>
+                <td><span class="note">{{ d.note }}/20</span></td>
+                <td>
+                    {% if d.commentaire %}{{ d.commentaire }}{% else %}<span class="discret">Pas de commentaire</span>{% endif %}
+                    <details style="margin-top:.5rem">
+                        <summary>Modifier</summary>
+                        <form action="{{ url_for('modifier_evaluation', evaluation_id=d.evaluation_id) }}" method="post">
+                            <div class="champ">
+                                <label for="note-{{ d.evaluation_id }}">Note (0 à 20)</label>
+                                <input type="number" id="note-{{ d.evaluation_id }}" name="note" min="0" max="20" step="1" value="{{ d.note }}" required>
+                            </div>
+                            <div class="champ">
+                                <label for="com-{{ d.evaluation_id }}">Commentaire</label>
+                                <textarea id="com-{{ d.evaluation_id }}" name="commentaire" rows="2">{{ d.commentaire or '' }}</textarea>
+                            </div>
+                            <button type="submit" class="bouton petit">Enregistrer l'évaluation</button>
+                        </form>
+                    </details>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="vide">Aucune dégustation. Archivez une bouteille depuis votre <a href="{{ url_for('page_stock') }}">stock</a>.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{# La note est obligatoire à l'archivage : le tri par note personnelle n'a jamais de valeur absente.
+   Un vin sans millésime est placé en fin de liste. #}
 {% endblock %}

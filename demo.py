@@ -1,43 +1,50 @@
-"""demo.py : Script pour générer le jeu de démonstration exigé par le sujet."""
-from db import get_connection, init_db
-from services import CompteService, CaveService, CatalogueService
-import os
+"""demo.py : crée le jeu de démonstration demandé par le sujet.
 
-if os.path.exists("macave.db"):
-    os.remove("macave.db")
+Lancement :  python demo.py   (ATTENTION : efface la base macave.db existante)
 
-conn = get_connection()
+Contenu : 2 utilisateurs, plusieurs étagères et vins, des exemplaires
+identiques et des évaluations. Le vin "Château Montelena" reçoit les notes
+16, 12 et 17 : sa moyenne communautaire affiche 15/20.
+"""
+from db import CHEMIN_BASE, get_connection, init_db
+from services import CatalogueService, CaveService, CompteService
+
+CHEMIN_BASE.unlink(missing_ok=True)   # repart d'une base vide
+conn = get_connection(CHEMIN_BASE)
 init_db(conn)
 
 comptes = CompteService(conn)
 cave = CaveService(conn)
 catalogue = CatalogueService(conn)
 
-print("🍷 Initialisation du jeu de démonstration MaCave...")
+# ---- Utilisateurs
+alice = comptes.creer_compte("alice", "alice@exemple.fr", "motdepasse1")
+bob = comptes.creer_compte("bob", "bob@exemple.fr", "motdepasse2")
 
-alice = comptes.creer_compte("Alice", "alice@test.fr", "motdepasse1")
-bob = comptes.creer_compte("Bob", "bob@test.fr", "motdepasse2")
-print("- Utilisateurs 'Alice' et 'Bob' créés (Mdp: motdepasse1 / motdepasse2).")
+# ---- Catalogue partagé
+montelena = catalogue.creer_ou_trouver_vin(
+    "Château Montelena", "Cabernet Sauvignon", "rouge", 1967, "Californie",
+    "Cabernet de la Napa Valley.")
+ott = catalogue.creer_ou_trouver_vin("Domaine Ott", "Château de Selle", "rose", 2022, "Provence")
+ruinart = catalogue.creer_ou_trouver_vin("Ruinart", "Blanc de Blancs", "effervescent", None, "Champagne")
+huet = catalogue.creer_ou_trouver_vin("Domaine Huet", "Le Haut-Lieu Sec", "blanc", 2019, "Loire")
 
-vin1 = catalogue.creer_ou_trouver_vin("Château Cheval Blanc", "Grand Cru", "rouge", 2015, "Bordeaux", "Exceptionnel")
-vin2 = catalogue.creer_ou_trouver_vin("Domaine Ott", "Château de Selle", "rose", 2022, "Provence", "")
-vin3 = catalogue.creer_ou_trouver_vin("Ruinart", "Blanc de Blancs", "effervescent", None, "Champagne", "Sans millésime")
-print("- 3 Vins ajoutés au catalogue communautaire.")
+# ---- Cave d'Alice
+rouges = cave.creer_etagere(alice.id, "Rouges", 10)
+fraicheur = cave.creer_etagere(alice.id, "Blancs et bulles", 6)
+ids_alice = cave.ajouter_bouteilles(alice.id, rouges.id, montelena.id, 5, 45)   # 5 exemplaires identiques
+cave.ajouter_bouteilles(alice.id, fraicheur.id, ruinart.id, 2, 62.5)
+cave.ajouter_bouteilles(alice.id, fraicheur.id, huet.id, 1, 28)
+cave.archiver_bouteille(alice.id, ids_alice[0], 16, "Encore très vivant.")
+cave.archiver_bouteille(alice.id, ids_alice[1], 17, "Meilleur après une heure en carafe.")
 
-eta_alice_1 = cave.creer_etagere(alice.id, "Grands Crus", 12)
-eta_alice_2 = cave.creer_etagere(alice.id, "À boire vite", 6)
-
-ids_cheval = cave.ajouter_bouteilles(alice.id, eta_alice_1.id, vin1.id, 4, 150.0)
-cave.ajouter_bouteilles(alice.id, eta_alice_2.id, vin2.id, 2, 25.50)
-
-cave.archiver_bouteille(alice.id, ids_cheval[0], 18, "Un vin majestueux, parfait avec la viande.")
-print("- Cave d'Alice remplie. 1 bouteille bue (Note : 18/20).")
-
-eta_bob = cave.creer_etagere(bob.id, "Petite Cave", 10)
-ids_cheval_bob = cave.ajouter_bouteilles(bob.id, eta_bob.id, vin1.id, 1, 145.0)
-
-cave.archiver_bouteille(bob.id, ids_cheval_bob[0], 15, "Très bon, mais un peu jeune.")
-print("- Cave de Bob remplie. 1 bouteille bue (Note : 15/20).")
+# ---- Cave de Bob
+etagere_bob = cave.creer_etagere(bob.id, "Cellier", 12)
+ids_bob = cave.ajouter_bouteilles(bob.id, etagere_bob.id, montelena.id, 2, 50)
+cave.ajouter_bouteilles(bob.id, etagere_bob.id, ott.id, 3, 24)
+cave.archiver_bouteille(bob.id, ids_bob[0], 12, "Un peu fermé.")
 
 conn.close()
-print("\n✅ Terminé ! Le jeu de démo est prêt. Lancez 'python app.py'.")
+print("Jeu de démonstration créé dans", CHEMIN_BASE.name)
+print("Comptes : alice / motdepasse1   et   bob / motdepasse2")
+print("Lancez ensuite : python app.py")

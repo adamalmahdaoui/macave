@@ -1,0 +1,200 @@
+/* MaCave : feuille de style unique.
+   Couleurs inspirées d'une cave : pierre claire, verre de bouteille, lie de vin.
+   Aucune bibliothèque externe : le site garde son style sans connexion Internet. */
+
+:root {
+    --pierre: #E9ECE6;      /* fond de page */
+    --papier: #FBFBF8;      /* fond des blocs */
+    --encre: #1E2422;       /* texte */
+    --gris: #5B6460;        /* texte secondaire */
+    --trait: #CBD2CA;       /* bordures */
+    --verre: #2E5A4C;       /* actions principales, liens */
+    --verre-fonce: #23473C;
+    --lie: #6E1F3B;         /* marque, bouteilles dans le casier */
+    --alerte: #A3322B;      /* suppression, erreurs */
+    --succes-fond: #DDEBE3;
+    --erreur-fond: #F4DEDB;
+    --info-fond: #E4E7EE;
+
+    --titre: "Young Serif", Georgia, "Times New Roman", serif;
+    --texte: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+    --rayon: 6px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--pierre);
+    color: var(--encre);
+    font-family: var(--texte);
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+a { color: var(--verre); }
+a:hover { color: var(--verre-fonce); }
+
+:focus-visible { outline: 3px solid var(--verre); outline-offset: 2px; }
+
+h1, h2, h3 { font-family: var(--titre); font-weight: 400; line-height: 1.2; margin: 0 0 .5em; }
+h1 { font-size: 2.1rem; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0 0 1em; }
+
+/* ---------------------------------------------------------- en-tête */
+.entete { background: var(--lie); color: #fff; }
+.entete .contenu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2rem; padding-top: .9rem; padding-bottom: .9rem; }
+.marque { font-family: var(--titre); font-size: 1.6rem; color: #fff; text-decoration: none; }
+.marque:hover { color: #fff; }
+.menu { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; list-style: none; margin: 0; padding: 0; flex: 1; }
+.menu a { color: #F1E4E9; text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
+.menu a:hover, .menu a.actif { color: #fff; border-bottom-color: #fff; }
+.compte { display: flex; align-items: center; gap: 1rem; }
+.compte a { color: #F1E4E9; }
+.compte .bouton { background: transparent; color: #fff; border-color: #F1E4E9; }
+.compte .bouton:hover { background: rgba(255,255,255,.12); }
+
+.contenu { max-width: 1080px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+main.contenu { padding-top: 2rem; padding-bottom: 4rem; }
+
+/* ---------------------------------------------------------- blocs */
+.bloc { background: var(--papier); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.bloc > :last-child { margin-bottom: 0; }
+.etroit { max-width: 480px; margin-left: auto; margin-right: auto; }
+.moyen { max-width: 720px; }
+.discret { color: var(--gris); font-size: .92rem; }
+.titre-page { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.titre-page h1 { margin: 0; }
+.retour { display: inline-block; margin-bottom: 1rem; }
+.colonnes { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 860px) { .colonnes { grid-template-columns: 5fr 7fr; } }
+
+/* ---------------------------------------------------------- messages */
+.message { padding: .75rem 1rem; border-radius: var(--rayon); margin-bottom: 1rem; border-left: 4px solid; }
+.message.success { background: var(--succes-fond); border-color: var(--verre); }
+.message.danger { background: var(--erreur-fond); border-color: var(--alerte); }
+.message.warning, .message.info { background: var(--info-fond); border-color: var(--gris); }
+
+/* ---------------------------------------------------------- formulaires */
+label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: .3rem; }
+.champ { margin-bottom: 1rem; }
+.aide { display: block; color: var(--gris); font-size: .85rem; margin-top: .25rem; font-weight: 400; }
+.obligatoire { color: var(--alerte); }
+input, select, textarea {
+    width: 100%; font: inherit; color: inherit;
+    background: #fff; border: 1px solid var(--trait); border-radius: var(--rayon);
+    padding: .5rem .65rem;
+    min-height: 2.6rem;
+    -webkit-appearance: none; appearance: none;
+}
+select {
+    padding-right: 2rem;
+    background-image: linear-gradient(45deg, transparent 50%, var(--gris) 50%), linear-gradient(135deg, var(--gris) 50%, transparent 50%);
+    background-position: right 1rem center, right .7rem center;
+    background-size: 5px 5px; background-repeat: no-repeat;
+}
+textarea { min-height: auto; }
+input:focus, select:focus, textarea:focus { border-color: var(--verre); outline: 2px solid var(--verre); outline-offset: 0; }
+input[type="file"] { padding: .4rem; }
+.ligne-champs { display: grid; gap: 0 1rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) {
+    .ligne-champs.deux { grid-template-columns: 1fr 1fr; }
+    .ligne-champs.trois { grid-template-columns: 1fr 1fr 1fr; }
+}
+.filtres { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem 1rem; }
+.filtres .champ { margin: 0; flex: 1 1 160px; }
+.filtres .actions { display: flex; gap: .5rem; }
+
+/* ---------------------------------------------------------- boutons */
+.bouton {
+    display: inline-block; font: inherit; font-weight: 600; font-size: .95rem;
+    padding: .5rem 1rem; border-radius: var(--rayon); cursor: pointer;
+    border: 1px solid var(--verre); background: var(--verre); color: #fff;
+    text-decoration: none; text-align: center;
+}
+.bouton:hover { background: var(--verre-fonce); color: #fff; }
+.bouton.secondaire { background: transparent; color: var(--verre); }
+.bouton.secondaire:hover { background: var(--succes-fond); color: var(--verre-fonce); }
+.bouton.danger { background: transparent; color: var(--alerte); border-color: var(--alerte); }
+.bouton.danger:hover { background: var(--erreur-fond); }
+.bouton.petit { padding: .3rem .7rem; font-size: .85rem; }
+.bouton.large { width: 100%; }
+
+/* ---------------------------------------------------------- tableaux */
+.tableau-defile { overflow-x: auto; background: var(--papier); border: 1px solid var(--trait); border-radius: var(--rayon); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .7rem 1rem; border-bottom: 1px solid var(--trait); vertical-align: top; }
+th { font-size: .85rem; color: var(--gris); font-weight: 600; background: #F3F5F1; }
+tbody tr:last-child td { border-bottom: none; }
+td.nombre, th.nombre { text-align: right; white-space: nowrap; }
+.vide { text-align: center; color: var(--gris); padding: 2rem 1rem; }
+.sous-titre { display: block; color: var(--gris); font-size: .9rem; }
+
+/* type de vin : une pastille de la couleur du vin */
+.type { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.type::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); }
+.type.rouge::before { background: #7A1F2E; }
+.type.blanc::before { background: #E8D98A; }
+.type.rose::before { background: #E9A0A6; }
+.type.effervescent::before { background: #F3EBC4; }
+
+.note { font-weight: 700; white-space: nowrap; }
+.note.absente { font-weight: 400; color: var(--gris); }
+
+/* ---------------------------------------------------------- actions repliables (sans JavaScript) */
+details.actions-bouteille { min-width: 12rem; }
+details > summary { cursor: pointer; color: var(--verre); font-weight: 600; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: " +"; }
+details[open] > summary::after { content: " −"; }
+details[open] > summary { margin-bottom: .75rem; }
+.action { border-top: 1px solid var(--trait); padding-top: .75rem; margin-top: .75rem; }
+.action:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+.action .champ { margin-bottom: .5rem; }
+.action-ligne { display: flex; gap: .5rem; align-items: flex-end; }
+.action-ligne .champ { flex: 1; margin: 0; }
+.action-ligne .bouton { min-height: 2.6rem; }
+
+/* ---------------------------------------------------------- le casier : une place = un rond */
+.casier { display: flex; flex-wrap: wrap; gap: 6px; margin: .75rem 0; }
+.casier span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--lie); }
+.casier span.pleine { background: var(--lie); }
+.casier.grand { gap: 4px; }
+.casier.grand span { width: 12px; height: 12px; border-width: 1.5px; }
+.jauge { height: 10px; border-radius: 5px; background: #fff; border: 1px solid var(--trait); overflow: hidden; margin: .75rem 0; }
+.jauge > div { height: 100%; background: var(--lie); }
+.occupation { font-family: var(--titre); font-size: 1.25rem; }
+.complet { color: var(--alerte); font-weight: 600; }
+
+.grille-etageres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-bottom: 1.5rem; }
+.grille-etageres .bloc { margin: 0; display: flex; flex-direction: column; }
+.grille-etageres h2 { font-size: 1.25rem; }
+.grille-etageres h2 a { color: inherit; text-decoration: none; }
+.grille-etageres h2 a:hover { text-decoration: underline; }
+
+/* ---------------------------------------------------------- tableau de bord */
+.indicateurs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; background: var(--papier); border: 1px solid var(--trait); border-radius: var(--rayon); margin-bottom: 1.5rem; }
+@media (min-width: 760px) { .indicateurs { grid-template-columns: repeat(5, 1fr); } }
+.indicateurs div { padding: 1.1rem 1.25rem; border-right: 1px solid var(--trait); border-bottom: 1px solid var(--trait); }
+.indicateurs dt { color: var(--gris); font-size: .9rem; }
+.indicateurs dd { margin: .2rem 0 0; font-family: var(--titre); font-size: 1.6rem; }
+.liens-rapides { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* ---------------------------------------------------------- fiche vin, avis */
+.etiquette { width: 100%; max-height: 260px; object-fit: contain; background: #fff; border: 1px solid var(--trait); border-radius: var(--rayon); margin-bottom: 1rem; }
+dl.fiche { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.25rem; margin: 0 0 1rem; }
+dl.fiche dt { color: var(--gris); }
+dl.fiche dd { margin: 0; }
+.moyenne { font-family: var(--titre); font-size: 2.4rem; line-height: 1; color: var(--lie); }
+.avis { list-style: none; margin: 0; padding: 0; }
+.avis li { padding: .9rem 0; border-top: 1px solid var(--trait); }
+.avis li:first-child { border-top: none; padding-top: 0; }
+.avis .entete-avis { display: flex; justify-content: space-between; gap: 1rem; }
+.liste-simple { margin: 0 0 1rem; padding-left: 1.2rem; }
+
+/* ---------------------------------------------------------- page d'erreur */
+.erreur-code { font-family: var(--titre); font-size: 4rem; color: var(--lie); margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
