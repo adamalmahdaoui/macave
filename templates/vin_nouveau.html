@@ -1,65 +1,54 @@
 {% extends "base.html" %}
+{% block titre %}Nouvelle référence{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm border-success">
-            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Ajouter une nouvelle référence au catalogue</h5>
-                <a href="{{ url_for('page_catalogue') }}" class="btn btn-sm btn-light text-success fw-bold">Retour au catalogue</a>
+<a href="{{ url_for('page_catalogue') }}" class="retour">Retour au catalogue</a>
+
+<div class="moyen">
+    <h1>Nouvelle référence de vin</h1>
+    <p class="discret">La référence sera visible par tous. Si ce vin est déjà au catalogue, sa fiche existante est réutilisée.</p>
+    {# Anti-doublon : même domaine, nom, type, millésime et région, sans tenir compte des majuscules,
+       accents et espaces (Vin.calculer_cle). #}
+
+    <form action="{{ url_for('nouveau_vin') }}" method="post" enctype="multipart/form-data" class="bloc">
+        <div class="ligne-champs deux">
+            <div class="champ">
+                <label for="domaine">Domaine viticole <span class="obligatoire">*</span></label>
+                <input type="text" id="domaine" name="domaine" value="{{ valeurs.get('domaine', '') }}" placeholder="Château Montelena" required>
             </div>
-            <div class="card-body">
-                <div class="alert alert-info small">
-                    <strong>Note :</strong> Ce vin sera visible par tous les utilisateurs de MaCave. Si la référence existe déjà (même domaine, cuvée, type, millésime et région), elle sera automatiquement réutilisée pour éviter les doublons.
-                </div>
-                
-                <form action="{{ url_for('nouveau_vin') }}" method="POST" enctype="multipart/form-data">
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Domaine viticole <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="domaine" value="{{ valeurs.get('domaine', '') }}" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Nom ou Cuvée <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="nom" value="{{ valeurs.get('nom', '') }}" required>
-                        </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                            <label class="form-label">Type <span class="text-danger">*</span></label>
-                            <select name="type" class="form-select" required>
-                                <option value="">Choisir...</option>
-                                {% for t in types_vin %}
-                                    <option value="{{ t }}" {% if valeurs.get('type') == t %}selected{% endif %}>{{ t | capitalize }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Millésime</label>
-                            <input type="number" class="form-control" name="millesime" min="1800" max="2100" value="{{ valeurs.get('millesime', '') }}" placeholder="Ex: 2015">
-                            <div class="form-text">Laissez vide si sans millésime.</div>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Région <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="region" value="{{ valeurs.get('region', '') }}" required>
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Description générale</label>
-                        <textarea class="form-control" name="description" rows="3">{{ valeurs.get('description', '') }}</textarea>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label">Photo de l'étiquette (optionnel, max 2 Mo)</label>
-                        <input type="file" class="form-control" name="photo" accept=".jpg,.jpeg,.png,.webp">
-                    </div>
-
-                    <button type="submit" class="btn btn-success w-100 fs-5">Enregistrer la référence</button>
-                </form>
+            <div class="champ">
+                <label for="nom">Nom ou cuvée <span class="obligatoire">*</span></label>
+                <input type="text" id="nom" name="nom" value="{{ valeurs.get('nom', '') }}" placeholder="Cabernet Sauvignon" required>
             </div>
         </div>
-    </div>
+        <div class="ligne-champs trois">
+            <div class="champ">
+                <label for="type">Type <span class="obligatoire">*</span></label>
+                <select id="type" name="type" required>
+                    <option value="">Choisir</option>
+                    {% for t in types_vin %}
+                        <option value="{{ t }}" {% if valeurs.get('type') == t %}selected{% endif %}>{{ {'rose': 'Rosé'}.get(t, t | capitalize) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="champ">
+                <label for="millesime">Millésime <span class="aide">Vide si sans millésime.</span></label>
+                <input type="number" id="millesime" name="millesime" min="1800" max="2100" value="{{ valeurs.get('millesime', '') }}" placeholder="1967">
+            </div>
+            <div class="champ">
+                <label for="region">Région <span class="obligatoire">*</span></label>
+                <input type="text" id="region" name="region" value="{{ valeurs.get('region', '') }}" placeholder="Californie" required>
+            </div>
+        </div>
+        <div class="champ">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3">{{ valeurs.get('description', '') }}</textarea>
+        </div>
+        <div class="champ">
+            <label for="photo">Photo de l'étiquette <span class="aide">Facultative. JPG, PNG ou WEBP, 2 Mo maximum.</span></label>
+            <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp">
+        </div>
+        <button type="submit" class="bouton">Enregistrer la référence</button>
+    </form>
 </div>
 {% endblock %}

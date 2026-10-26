@@ -154,3 +154,18 @@ def test_modification_d_une_note_repercutee_dans_la_moyenne(cave, catalogue, ali
     assert catalogue.fiche_vin(vin.id, alice.id)["vin"].note_moyenne == 11
     cave.modifier_evaluation(alice.id, evaluation.id, 20)             # R12 : sa propre note
     assert catalogue.fiche_vin(vin.id, alice.id)["vin"].note_moyenne == 15
+
+
+# ---------------------------------------------------------------- modifier un exemplaire
+def test_modifier_le_prix_d_un_seul_exemplaire(cave, catalogue, alice, etagere, vin):
+    ids = cave.ajouter_bouteilles(alice.id, etagere.id, vin.id, 2, 10)
+    cave.modifier_prix_bouteille(alice.id, ids[0], "15,50")
+    prix = sorted(b["prix_achat"] for b in catalogue.stock_de(alice.id))
+    assert prix == [10, 15.5]                       # l'autre exemplaire ne change pas
+
+
+def test_bouteille_archivee_non_modifiable(cave, alice, etagere, vin):
+    ids = cave.ajouter_bouteilles(alice.id, etagere.id, vin.id, 1, 10)
+    cave.archiver_bouteille(alice.id, ids[0], 12)
+    with pytest.raises(RegleMetier):
+        cave.modifier_prix_bouteille(alice.id, ids[0], 20)

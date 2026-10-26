@@ -320,6 +320,14 @@ def create_app(chemin_base=CHEMIN_BASE, config=None):
             return redirect(url_for("page_etagere", etagere_id=int(etagere_id)))
         return redirect(url_for("liste_etageres"))
 
+    def retour_apres_action():
+        """Revient à la page d'où vient le formulaire : une étagère ou le stock.
+        La destination est construite ici, jamais copiée depuis le formulaire."""
+        origine = request.form.get("etagere_origine", "")
+        if origine.isascii() and origine.isdigit():
+            return redirect(url_for("page_etagere", etagere_id=int(origine)))
+        return redirect(url_for("page_stock"))
+
     @app.post("/bouteilles/<int:bouteille_id>/deplacer")
     @connexion_requise
     def deplacer_bouteille(bouteille_id):
@@ -327,7 +335,16 @@ def create_app(chemin_base=CHEMIN_BASE, config=None):
             g.utilisateur.id, bouteille_id, id_formulaire("etagere_id")))
         if erreur is None:
             flash("Bouteille déplacée.", "success")
-        return redirect(url_for("page_stock"))
+        return retour_apres_action()
+
+    @app.post("/bouteilles/<int:bouteille_id>/prix")
+    @connexion_requise
+    def modifier_prix_bouteille(bouteille_id):
+        _, erreur = executer(lambda: cave().modifier_prix_bouteille(
+            g.utilisateur.id, bouteille_id, request.form.get("prix_achat")))
+        if erreur is None:
+            flash("Prix d'achat modifié.", "success")
+        return retour_apres_action()
 
     @app.post("/bouteilles/<int:bouteille_id>/retirer")
     @connexion_requise
@@ -335,7 +352,7 @@ def create_app(chemin_base=CHEMIN_BASE, config=None):
         _, erreur = executer(lambda: cave().retirer_bouteille(g.utilisateur.id, bouteille_id))
         if erreur is None:
             flash("Bouteille retirée définitivement.", "success")
-        return redirect(url_for("page_stock"))
+        return retour_apres_action()
 
     @app.post("/bouteilles/<int:bouteille_id>/archiver")
     @connexion_requise
@@ -346,7 +363,7 @@ def create_app(chemin_base=CHEMIN_BASE, config=None):
         if erreur is None:
             flash("Bouteille archivée et évaluation enregistrée.", "success")
             return redirect(url_for("page_historique"))
-        return redirect(url_for("page_stock"))
+        return retour_apres_action()
 
     @app.post("/evaluations/<int:evaluation_id>/modifier")
     @connexion_requise

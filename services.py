@@ -221,6 +221,14 @@ class CaveService:
                     f"{destination.capacite}).")
             self.bouteille_dao.changer_etagere(bouteille_id, destination.id)
 
+    def modifier_prix_bouteille(self, utilisateur_id, bouteille_id, prix_achat):
+        """Modifie le prix d'achat d'UN exemplaire (les autres ne changent pas)."""
+        with transaction(self.conn):
+            bouteille = self._charger_bouteille(utilisateur_id, bouteille_id)
+            bouteille.changer_prix(prix_achat)  # valide le prix, refuse si archivée
+            self.bouteille_dao.enregistrer_prix(bouteille)
+        return bouteille
+
     def retirer_bouteille(self, utilisateur_id, bouteille_id):
         """Retrait définitif : la bouteille disparaît, le vin reste dans le catalogue."""
         with transaction(self.conn):

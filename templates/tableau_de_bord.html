@@ -1,46 +1,41 @@
 {% extends "base.html" %}
+{% block titre %}Tableau de bord{% endblock %}
 
 {% block content %}
-<h2 class="mb-4">Bienvenue, {{ utilisateur.identifiant }} !</h2>
-
-<div class="row">
-    <div class="col-md-4 mb-3">
-        <div class="card text-bg-primary shadow-sm h-100">
-            <div class="card-body">
-                <h5 class="card-title">Mon Stock</h5>
-                <p class="card-text display-6">{{ bord.nombre_bouteilles }} <small class="fs-6">bouteilles</small></p>
-                <p class="mb-0">{{ bord.nombre_references }} références distinctes</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card text-bg-success shadow-sm h-100">
-            <div class="card-body">
-                <h5 class="card-title">Mes Étagères</h5>
-                <p class="card-text display-6">{{ bord.nombre_etageres }}</p>
-                <p class="mb-0">
-                    Occupation : 
-                    {% if bord.occupation_globale is not none %}
-                        {{ bord.occupation_globale }} %
-                    {% else %}
-                        Aucune étagère
-                    {% endif %}
-                </p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="card text-bg-info text-white shadow-sm h-100">
-            <div class="card-body">
-                <h5 class="card-title">Valeur estimée</h5>
-                <p class="card-text display-6">{{ bord.valeur_stock | euros }}</p>
-            </div>
-        </div>
-    </div>
+<div class="titre-page">
+    <h1>La cave de {{ utilisateur.identifiant }}</h1>
 </div>
 
-<div class="mt-4">
-    <a href="{{ url_for('page_catalogue') }}" class="btn btn-primary">Chercher un vin au catalogue</a>
-    <a href="{{ url_for('liste_etageres') }}" class="btn btn-secondary">Gérer mes étagères</a>
-</div>
+<dl class="indicateurs">
+    <div><dt>Bouteilles en stock</dt><dd>{{ bord.nombre_bouteilles }}</dd></div>
+    <div><dt>Références distinctes</dt><dd>{{ bord.nombre_references }}</dd></div>
+    <div><dt>Étagères</dt><dd>{{ bord.nombre_etageres }}</dd></div>
+    <div>
+        <dt>Occupation globale</dt>
+        <dd>
+            {% if bord.occupation_globale is not none %}
+                {{ bord.occupation_globale | string | replace('.', ',') }} %
+            {% else %}
+                <span class="discret">Aucune étagère</span>
+            {% endif %}
+        </dd>
+    </div>
+    <div><dt>Valeur du stock</dt><dd>{{ bord.valeur_stock | euros }}</dd></div>
+</dl>
+
+{% if bord.nombre_etageres == 0 %}
+    <div class="bloc">
+        <h2>Commencez par une étagère</h2>
+        <p>Une étagère a un nom et une capacité. Vous pourrez ensuite y ranger des bouteilles.</p>
+        <a href="{{ url_for('liste_etageres') }}" class="bouton">Créer une étagère</a>
+    </div>
+{% else %}
+    <div class="liens-rapides">
+        <a href="{{ url_for('liste_etageres') }}" class="bouton">Voir mes étagères</a>
+        <a href="{{ url_for('page_catalogue') }}" class="bouton secondaire">Chercher un vin</a>
+        <a href="{{ url_for('page_historique') }}" class="bouton secondaire">Mes dégustations</a>
+    </div>
+{% endif %}
+{# Occupation globale = bouteilles en stock / somme des capacités (calcul dans Cave.occupation_globale).
+   Valeur du stock = somme des prix d'achat des bouteilles en stock (Cave.valeur_stock). #}
 {% endblock %}

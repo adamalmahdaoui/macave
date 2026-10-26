@@ -279,6 +279,10 @@ class BouteilleDAO(DAO):
     def supprimer(self, bouteille_id):
         self.conn.execute("DELETE FROM bouteille WHERE id = ?", (bouteille_id,))
 
+    def enregistrer_prix(self, bouteille):
+        self.conn.execute(
+            "UPDATE bouteille SET prix_achat = ? WHERE id = ?", (bouteille.prix_achat, bouteille.id))
+
     def enregistrer_archivage(self, bouteille):
         """Enregistre l'état d'une bouteille que l'objet a déjà marquée archivée."""
         self.conn.execute(
@@ -321,7 +325,7 @@ class BouteilleDAO(DAO):
         order = _clause_tri(TRI_STOCK, tri, ordre)
         lignes = self.conn.execute(
             f"""SELECT b.id AS bouteille_id, b.prix_achat, b.date_ajout,
-                       et.nom AS etagere, v.id AS vin_id, v.domaine, v.nom, v.type,
+                       b.etagere_id, et.nom AS etagere, v.id AS vin_id, v.domaine, v.nom, v.type,
                        v.millesime, v.region, {NOTE_MOYENNE_SQL} AS note_moyenne
                   FROM bouteille b
                   JOIN vin v ON v.id = b.vin_id

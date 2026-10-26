@@ -1,32 +1,25 @@
 {% extends "base.html" %}
+{% block titre %}Mon profil{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-secondary text-white">
-                <h5 class="mb-0">Mon Profil</h5>
-            </div>
-            <div class="card-body">
-                <form action="{{ url_for('profil') }}" method="POST">
-                    <div class="mb-3">
-                        <label class="form-label">Identifiant (non modifiable)</label>
-                        <input type="text" class="form-control" value="{{ utilisateur.identifiant }}" disabled>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Adresse électronique <span class="text-danger">*</span></label>
-                        <input type="email" class="form-control" name="email" value="{{ valeurs.get('email', utilisateur.email) }}" required>
-                    </div>
-                    <hr>
-                    <p class="text-muted small">Laissez le champ ci-dessous vide si vous ne souhaitez pas modifier votre mot de passe.</p>
-                    <div class="mb-3">
-                        <label class="form-label">Nouveau mot de passe</label>
-                        <input type="password" class="form-control" name="nouveau_mot_de_passe" minlength="8">
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100 mt-2">Mettre à jour mon profil</button>
-                </form>
-            </div>
+<div class="etroit">
+    <h1>Mon profil</h1>
+
+    <form action="{{ url_for('profil') }}" method="post" class="bloc">
+        <div class="champ">
+            <label for="identifiant">Identifiant <span class="aide">Ne peut pas être modifié.</span></label>
+            <input type="text" id="identifiant" value="{{ utilisateur.identifiant }}" disabled>
         </div>
-    </div>
+        <div class="champ">
+            <label for="email">Adresse électronique <span class="obligatoire">*</span></label>
+            <input type="email" id="email" name="email" value="{{ valeurs.get('email', utilisateur.email) }}" autocomplete="email" required>
+        </div>
+        <div class="champ">
+            <label for="nouveau_mot_de_passe">Nouveau mot de passe
+                <span class="aide">Laisser vide pour garder le mot de passe actuel. 8 caractères minimum.</span></label>
+            <input type="password" id="nouveau_mot_de_passe" name="nouveau_mot_de_passe" autocomplete="new-password" minlength="8">
+        </div>
+        <button type="submit" class="bouton large">Enregistrer le profil</button>
+    </form>
 </div>
 {% endblock %}

@@ -216,6 +216,13 @@ class Bouteille:
     def est_en_stock(self) -> bool:
         return self.statut == STATUT_EN_STOCK
 
+    def changer_prix(self, prix) -> None:
+        """Seule information modifiable d'un exemplaire : son prix d'achat.
+        Une bouteille archivée fait partie de l'historique : on n'y touche plus."""
+        if not self.est_en_stock():
+            raise RegleMetier("Une bouteille archivée ne peut plus être modifiée.")
+        self.prix_achat = valider_prix(prix)
+
     def marquer_archivee(self, date_sortie: str) -> None:
         """R8 : une bouteille déjà archivée ne peut pas l'être une seconde fois."""
         if not self.est_en_stock():
