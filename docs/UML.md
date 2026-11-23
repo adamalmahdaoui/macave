@@ -113,6 +113,8 @@ classDiagram
         +str statut
         +str date_sortie
         +est_en_stock() bool
+        +verifier_en_stock(action: str)
+        +deplacer_vers(destination: Etagere)
         +changer_prix(prix: float)
         +marquer_archivee(date_sortie: str)
     }
@@ -145,71 +147,53 @@ classDiagram
 
 ## 3. Diagramme de classes (services et persistance)
 
-Les services contiennent la logique d'une action (vérifier, puis enregistrer). Ils ne
-contiennent aucun SQL : chaque service appelle les classes d'accès aux données (DAO)
-de `persistance.py`, une par table. Seuls les liens et les méthodes principaux sont dessinés.
+Les trois services réalisent les actions complètes (vérifier, puis enregistrer). Ils ne
+contiennent aucun SQL : ils appellent la classe `BaseDeDonnees` de `persistance.py`,
+qui est le seul endroit où l'on écrit du SQL. Seules les méthodes principales sont dessinées.
 
 ```mermaid
 classDiagram
     direction LR
 
     class CompteService {
-        +creer_compte(identifiant, email, mot_de_passe)
-        +authentifier(identifiant, mot_de_passe)
+        +creer_compte(identifiant, email, mot_de_passe) Utilisateur
+        +authentifier(identifiant, mot_de_passe) Utilisateur
         +modifier_profil(utilisateur_id, email, nouveau_mot_de_passe)
     }
     class CaveService {
-        +creer_etagere(utilisateur_id, nom, capacite)
-        +ajouter_bouteilles(utilisateur_id, etagere_id, vin_id, quantite, prix_achat)
+        +creer_etagere(utilisateur_id, nom, capacite) Etagere
+        +ajouter_bouteilles(utilisateur_id, etagere_id, vin_id, quantite, prix_achat) list
         +deplacer_bouteille(utilisateur_id, bouteille_id, etagere_destination_id)
         +retirer_bouteille(utilisateur_id, bouteille_id)
-        +archiver_bouteille(utilisateur_id, bouteille_id, note, commentaire)
+        +archiver_bouteille(utilisateur_id, bouteille_id, note, commentaire) Evaluation
         +modifier_evaluation(utilisateur_id, evaluation_id, note, commentaire)
     }
     class CatalogueService {
-        +creer_ou_trouver_vin(domaine, nom, type_vin, millesime, region)
-        +rechercher_vins(texte, type_vin, tri, ordre)
-        +stock_de(utilisateur_id, texte, type_vin, tri, ordre)
-        +historique(utilisateur_id, tri, ordre)
-        +fiche_vin(vin_id, utilisateur_id)
+        +creer_ou_trouver_vin(domaine, nom, type_vin, millesime, region) Vin
+        +rechercher_vins(texte, type_vin, tri, ordre) list
+        +stock_de(utilisateur_id, texte, type_vin, tri, ordre) list
+        +historique(utilisateur_id, tri, ordre) list
+        +fiche_vin(vin_id, utilisateur_id) dict
+        +tableau_de_bord(utilisateur_id) dict
     }
-    class UtilisateurDAO {
-        +creer(identifiant, email, mot_de_passe_hash)
-        +trouver(utilisateur_id)
-    }
-    class CaveDAO {
-        +creer(utilisateur_id)
-    }
-    class EtagereDAO {
-        +creer(cave_id, nom, capacite)
-        +trouver_de_utilisateur(utilisateur_id, etagere_id)
-    }
-    class VinDAO {
-        +creer(domaine, nom, type_vin, millesime, region, description, photo, cle_identite)
-        +trouver_par_cle(cle_identite)
-    }
-    class BouteilleDAO {
-        +creer(vin_id, cave_id, etagere_id, prix_achat, date_ajout)
-        +trouver_de_utilisateur(utilisateur_id, bouteille_id)
-        +enregistrer_archivage(bouteille)
-    }
-    class EvaluationDAO {
-        +creer(bouteille_id, note, commentaire)
-        +historique_de(utilisateur_id, tri, ordre)
+    class BaseDeDonnees {
+        +conn
+        +trouver_etagere(utilisateur_id, etagere_id) Etagere
+        +trouver_bouteille(utilisateur_id, bouteille_id) Bouteille
+        +creer_bouteille(bouteille) int
+        +enregistrer_bouteille(bouteille)
+        +creer_evaluation(evaluation) Evaluation
+        +rechercher_vins(texte, type_vin, tri, ordre) list
     }
 
-    CompteService ..> UtilisateurDAO
-    CompteService ..> CaveDAO
-    CaveService ..> EtagereDAO
-    CaveService ..> BouteilleDAO
-    CaveService ..> EvaluationDAO
-    CatalogueService ..> VinDAO
-    CatalogueService ..> BouteilleDAO
-    CatalogueService ..> EvaluationDAO
+    CompteService --> "1" BaseDeDonnees : bd
+    CaveService --> "1" BaseDeDonnees : bd
+    CatalogueService --> "1" BaseDeDonnees : bd
 ```
 
-Une flèche pointillée signifie « utilise ». Les services manipulent aussi les classes de
-`models.py` (`Etagere`, `Bouteille`, `Evaluation`...) pour appliquer les règles métier.
+Chaque service garde un attribut `bd` (flèche pleine = association) : c'est l'objet
+`BaseDeDonnees` qu'il utilise. Les services manipulent aussi les classes du diagramme 2
+(`Etagere`, `Bouteille`, `Evaluation`...) pour appliquer les règles métier.
 
 ---
 
@@ -221,13 +205,13 @@ sequenceDiagram
     participant W as app.py (route)
     participant S as CaveService
     participant B as Bouteille
-    participant D as Base (DAO)
+    participant D as BaseDeDonnees
 
     U->>W: envoie note et commentaire
     W->>S: archiver_bouteille(utilisateur_id, bouteille_id, note, commentaire)
     S->>S: valider la note (entier de 0 à 20)
-    S->>D: début de transaction
-    S->>D: chercher la bouteille de cet utilisateur
+    S->>D: début de transaction (with bd.conn)
+    S->>D: trouver_bouteille(utilisateur_id, bouteille_id)
     D-->>S: objet Bouteille
     S->>B: marquer_archivee(date du jour)
     alt bouteille déjà archivée
@@ -236,8 +220,8 @@ sequenceDiagram
         S-->>W: erreur
         W-->>U: message rouge
     else bouteille en stock
-        S->>D: enregistrer le statut "archivee"
-        S->>D: créer l'évaluation
+        S->>D: enregistrer_bouteille(bouteille)
+        S->>D: creer_evaluation(evaluation)
         S->>D: valider (commit)
         S-->>W: évaluation créée
         W-->>U: message vert, page Historique
@@ -256,13 +240,13 @@ sequenceDiagram
     participant W as app.py (route)
     participant S as CaveService
     participant E as Etagere
-    participant D as Base (DAO)
+    participant D as BaseDeDonnees
 
     U->>W: étagère, vin, quantité, prix
     W->>S: ajouter_bouteilles(utilisateur_id, etagere_id, vin_id, quantite, prix)
     S->>S: valider quantité (entier > 0) et prix (>= 0)
-    S->>D: début de transaction
-    S->>D: chercher l'étagère de cet utilisateur
+    S->>D: début de transaction (with bd.conn)
+    S->>D: trouver_etagere(utilisateur_id, etagere_id)
     D-->>S: objet Etagere (avec son occupation)
     S->>E: peut_accueillir(quantite)
     alt place insuffisante
@@ -273,7 +257,7 @@ sequenceDiagram
     else place suffisante
         E-->>S: vrai
         loop quantite fois
-            S->>D: créer une bouteille (même vin_id)
+            S->>D: creer_bouteille(bouteille) (même vin_id)
         end
         S->>D: valider (commit)
         W-->>U: message vert
