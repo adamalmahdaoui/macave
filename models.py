@@ -1,7 +1,10 @@
-"""models.py : couche METIER (les classes et les règles de gestion pures).
+"""models.py : couche METIER. Les 6 classes du diagramme de classes et leurs règles.
 
 Ici, aucune requête SQL et aucune route Flask.
 Les règles sont donc testables seules, sans base de données et sans HTTP.
+
+@dataclass (module standard de Python) écrit pour nous le constructeur __init__ :
+    Etagere(id=1, cave_id=1, nom="Rouges", capacite=10)
 """
 import math
 import unicodedata
@@ -152,7 +155,7 @@ class Etagere:
 # ---------------------------------------------------------------------------
 @dataclass
 class Vin:
-    id: int
+    id: Optional[int]            # None tant que le vin n'est pas enregistré
     domaine: str
     nom: str
     type: str
@@ -204,7 +207,7 @@ class Vin:
 # ---------------------------------------------------------------------------
 @dataclass
 class Bouteille:
-    id: int
+    id: Optional[int]            # None tant que la bouteille n'est pas enregistrée
     vin_id: int
     cave_id: int
     etagere_id: Optional[int]
@@ -216,17 +219,30 @@ class Bouteille:
     def est_en_stock(self) -> bool:
         return self.statut == STATUT_EN_STOCK
 
+    def verifier_en_stock(self, action: str) -> None:
+        """R8 : une bouteille archivée ne peut plus être retirée, déplacée ou modifiée."""
+        if not self.est_en_stock():
+            raise RegleMetier(f"Une bouteille archivée ne peut pas être {action}.")
+
+    def deplacer_vers(self, destination: "Etagere") -> None:
+        """R7 : le déplacement respecte la capacité de l'étagère de destination."""
+        self.verifier_en_stock("déplacée")
+        if destination.id == self.etagere_id:
+            raise RegleMetier("La bouteille est déjà sur cette étagère.")
+        if not destination.peut_accueillir(1):
+            raise RegleMetier(f"L'étagère « {destination.nom} » est pleine "
+                              f"({destination.occupation}/{destination.capacite}).")
+        self.etagere_id = destination.id
+
     def changer_prix(self, prix) -> None:
         """Seule information modifiable d'un exemplaire : son prix d'achat.
         Une bouteille archivée fait partie de l'historique : on n'y touche plus."""
-        if not self.est_en_stock():
-            raise RegleMetier("Une bouteille archivée ne peut plus être modifiée.")
+        self.verifier_en_stock("modifiée")
         self.prix_achat = valider_prix(prix)
 
     def marquer_archivee(self, date_sortie: str) -> None:
         """R8 : une bouteille déjà archivée ne peut pas l'être une seconde fois."""
-        if not self.est_en_stock():
-            raise RegleMetier("Cette bouteille est déjà archivée.")
+        self.verifier_en_stock("archivée une seconde fois")
         self.statut = STATUT_ARCHIVEE
         self.etagere_id = None  # une bouteille archivée n'occupe plus de place
         self.date_sortie = date_sortie
