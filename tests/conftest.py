@@ -16,6 +16,8 @@ from persistance import BaseDeDonnees            # noqa: E402
 from services import CompteService, CaveService, CatalogueService  # noqa: E402
 
 
+# @pytest.fixture : marque une fonction comme "fixture". Un test qui écrit son nom
+# en paramètre (ex : def test_x(cave, alice)) reçoit automatiquement ce qu'elle renvoie.
 @pytest.fixture
 def bd():
     """Base SQLite temporaire en mémoire, avec les tables créées."""
@@ -24,6 +26,7 @@ def bd():
     base.fermer()            # nettoyage après le test
 
 
+# Les fixtures peuvent s'utiliser entre elles : les trois services reçoivent la base "bd"
 @pytest.fixture
 def comptes(bd):
     return CompteService(bd)
@@ -39,6 +42,7 @@ def catalogue(bd):
     return CatalogueService(bd)
 
 
+# Deux comptes prêts à l'emploi, pour tester les règles et l'accès d'un utilisateur à l'autre
 @pytest.fixture
 def alice(comptes):
     return comptes.creer_compte("alice", "alice@example.fr", "motdepasse1")
