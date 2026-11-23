@@ -77,19 +77,23 @@ les tris et la recherche.
 
 ## Architecture
 
-Quatre couches, chacune dans ses fichiers :
+Quatre couches, comme demandé par le sujet, dans cinq fichiers Python :
 
 | Couche | Fichiers | Rôle |
 |---|---|---|
 | Interface | `templates/`, `static/style.css` | Pages HTML et formulaires |
 | Web | `app.py` | Routes, sessions, lecture des formulaires, messages |
-| Métier | `models.py`, `services.py` | Classes et règles de gestion, sans SQL ni Flask |
-| Persistance | `persistance.py`, `db.py`, `schema.sql` | Tables, requêtes SQL, transactions |
+| Métier | `models.py` | Les 6 classes (Utilisateur, Cave, Etagere, Vin, Bouteille, Evaluation) et leurs règles |
+| Métier | `services.py` | 3 services (comptes, cave, catalogue) qui enchaînent : charger, vérifier, enregistrer |
+| Persistance | `persistance.py`, `schema.sql` | Une classe `BaseDeDonnees` : tout le SQL du projet |
 
-Une couche n'appelle que celle du dessous. Les règles de gestion sont testables
-sans base de données ni serveur web. Tout le SQL est dans `persistance.py`, avec
-une classe d'accès aux données (DAO) par table. Chaque opération qui écrit
-plusieurs lignes est une transaction : tout est enregistré, ou rien.
+Une couche n'appelle que celle du dessous. `models.py` et `services.py` ne contiennent
+ni SQL ni Flask : les règles se testent avec pytest, sans serveur web.
+
+Chaque action qui écrit dans la base est dans un bloc `with bd.conn:` (transaction
+SQLite) : si une erreur survient, rien n'est enregistré.
+
+Une explication pas à pas du code, pour l'oral, est dans [docs/EXPLICATION.md](docs/EXPLICATION.md).
 
 ## Modèle relationnel
 
@@ -125,5 +129,8 @@ Six tables : `utilisateur`, `cave`, `etagere`, `vin`, `bouteille`, `evaluation`.
 - Photo d'étiquette : seule l'extension est contrôlée, pas le contenu du fichier.
   La photo ne peut être ajoutée qu'à la création de la référence.
 - Une référence de vin ne peut pas être modifiée ni supprimée après sa création.
+- Les vérifications (capacité, par exemple) sont faites avant l'écriture, dans la même
+  transaction. Deux requêtes exactement simultanées sur la même étagère ne sont pas gérées
+  (cas improbable pour une application locale à un utilisateur par cave).
 - `bouteille.cave_id` et `etagere.cave_id` ne sont pas reliés par une contrainte de la base ;
   la couche métier garantit leur cohérence.

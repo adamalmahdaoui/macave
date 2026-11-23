@@ -12,32 +12,31 @@ import pytest
 # Permet d'écrire "from services import ..." depuis le dossier tests/
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from db import get_connection, init_db          # noqa: E402
+from persistance import BaseDeDonnees            # noqa: E402
 from services import CompteService, CaveService, CatalogueService  # noqa: E402
 
 
 @pytest.fixture
-def conn():
+def bd():
     """Base SQLite temporaire en mémoire, avec les tables créées."""
-    connexion = get_connection(":memory:")
-    init_db(connexion)
-    yield connexion          # le test s'exécute ici
-    connexion.close()        # nettoyage après le test
+    base = BaseDeDonnees(":memory:")
+    yield base               # le test s'exécute ici
+    base.fermer()            # nettoyage après le test
 
 
 @pytest.fixture
-def comptes(conn):
-    return CompteService(conn)
+def comptes(bd):
+    return CompteService(bd)
 
 
 @pytest.fixture
-def cave(conn):
-    return CaveService(conn)
+def cave(bd):
+    return CaveService(bd)
 
 
 @pytest.fixture
-def catalogue(conn):
-    return CatalogueService(conn)
+def catalogue(bd):
+    return CatalogueService(bd)
 
 
 @pytest.fixture

@@ -6,16 +6,15 @@ Contenu : 2 utilisateurs, plusieurs étagères et vins, des exemplaires
 identiques et des évaluations. Le vin "Château Montelena" reçoit les notes
 16, 12 et 17 : sa moyenne communautaire affiche 15/20.
 """
-from db import CHEMIN_BASE, get_connection, init_db
+from persistance import CHEMIN_BASE, BaseDeDonnees
 from services import CatalogueService, CaveService, CompteService
 
 CHEMIN_BASE.unlink(missing_ok=True)   # repart d'une base vide
-conn = get_connection(CHEMIN_BASE)
-init_db(conn)
+bd = BaseDeDonnees(CHEMIN_BASE)       # crée le fichier et les tables
 
-comptes = CompteService(conn)
-cave = CaveService(conn)
-catalogue = CatalogueService(conn)
+comptes = CompteService(bd)
+cave = CaveService(bd)
+catalogue = CatalogueService(bd)
 
 # ---- Utilisateurs
 alice = comptes.creer_compte("alice", "alice@exemple.fr", "motdepasse1")
@@ -44,7 +43,7 @@ ids_bob = cave.ajouter_bouteilles(bob.id, etagere_bob.id, montelena.id, 2, 50)
 cave.ajouter_bouteilles(bob.id, etagere_bob.id, ott.id, 3, 24)
 cave.archiver_bouteille(bob.id, ids_bob[0], 12, "Un peu fermé.")
 
-conn.close()
+bd.fermer()
 print("Jeu de démonstration créé dans", CHEMIN_BASE.name)
 print("Comptes : alice / motdepasse1   et   bob / motdepasse2")
 print("Lancez ensuite : python app.py")

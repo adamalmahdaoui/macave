@@ -1,7 +1,7 @@
 -- schema.sql : création des tables de MaCave
 -- "IF NOT EXISTS" permet de relancer le script sans erreur.
 -- Rappel : SQLite n'applique les clés étrangères que si on exécute
--- PRAGMA foreign_keys = ON à chaque connexion (c'est fait dans db.py).
+-- PRAGMA foreign_keys = ON à chaque connexion (c'est fait dans persistance.py).
 
 CREATE TABLE IF NOT EXISTS utilisateur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
