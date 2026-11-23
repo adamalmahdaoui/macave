@@ -127,4 +127,3 @@ Six tables : `utilisateur`, `cave`, `etagere`, `vin`, `bouteille`, `evaluation`.
 - Une référence de vin ne peut pas être modifiée ni supprimée après sa création.
 - `bouteille.cave_id` et `etagere.cave_id` ne sont pas reliés par une contrainte de la base ;
   la couche métier garantit leur cohérence.
-- Aucune ressource externe : l'interface fonctionne sans connexion Internet (polices du système).
