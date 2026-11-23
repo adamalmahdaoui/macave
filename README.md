@@ -53,7 +53,9 @@ Puis ouvrir http://127.0.0.1:5000 dans un navigateur.
 
 La clé des sessions vient de la variable d'environnement `MACAVE_SECRET_KEY`.
 Si elle n'existe pas, une clé aléatoire est générée : les utilisateurs sont
-alors déconnectés à chaque redémarrage. Aucun secret n'est écrit dans le dépôt.
+alors déconnectés à chaque redémarrage. Aucun secret réel n'est écrit dans le dépôt
+(`macave.db` et les photos envoyées sont ignorées par Git). Les comptes `alice` et `bob`
+sont fictifs, uniquement pour la démonstration : ne pas réutiliser ces mots de passe.
 
 ## Lancer les tests
 
