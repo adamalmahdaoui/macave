@@ -16,8 +16,8 @@
     --erreur-fond: #F4DEDB;
     --info-fond: #E4E7EE;
 
-    --titre: "Young Serif", Georgia, "Times New Roman", serif;
-    --texte: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+    --titre: Georgia, "Times New Roman", serif;
+    --texte: "Segoe UI", system-ui, sans-serif;
     --rayon: 6px;
 }
 
