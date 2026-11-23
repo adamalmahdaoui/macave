@@ -11,8 +11,8 @@ tous les utilisateurs connectés.
 Technologies : Python 3, Flask, SQLite, Jinja2, HTML et CSS (sans bibliothèque
 externe), pytest.
 
-Les diagrammes UML (cas d'utilisation, classes, deux séquences, schéma
-relationnel) sont dans [docs/UML.md](docs/UML.md).
+Les diagrammes UML (cas d'utilisation, classes métier, classes services et
+persistance, deux séquences, schéma relationnel) sont dans [docs/UML.md](docs/UML.md).
 
 ## Installation
 
@@ -53,7 +53,9 @@ Puis ouvrir http://127.0.0.1:5000 dans un navigateur.
 
 La clé des sessions vient de la variable d'environnement `MACAVE_SECRET_KEY`.
 Si elle n'existe pas, une clé aléatoire est générée : les utilisateurs sont
-alors déconnectés à chaque redémarrage. Aucun secret n'est écrit dans le dépôt.
+alors déconnectés à chaque redémarrage. Aucun secret réel n'est écrit dans le dépôt
+(`macave.db` et les photos envoyées sont ignorées par Git). Les comptes `alice` et `bob`
+sont fictifs, uniquement pour la démonstration : ne pas réutiliser ces mots de passe.
 
 ## Lancer les tests
 
@@ -117,5 +119,4 @@ Six tables : `utilisateur`, `cave`, `etagere`, `vin`, `bouteille`, `evaluation`.
 - Une référence de vin ne peut pas être modifiée ni supprimée après sa création.
 - `bouteille.cave_id` et `etagere.cave_id` ne sont pas reliés par une contrainte de la base ;
   la couche métier garantit leur cohérence.
-- Les polices de caractères viennent de Google Fonts. Sans Internet, l'interface utilise
-  les polices du système et reste lisible.
+- Aucune ressource externe : l'interface fonctionne sans connexion Internet (polices du système).

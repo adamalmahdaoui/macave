@@ -7,7 +7,7 @@ tenir à jour à côté.
 Pour modifier un diagramme ou l'exporter en image (PNG, SVG) pour un rapport :
 copier son bloc de texte dans https://mermaid.live, puis utiliser « Actions ».
 
-Les diagrammes correspondent au code final (`models.py`, `services.py`).
+Les diagrammes correspondent au code final (`models.py`, `services.py`, `persistance.py`).
 
 ---
 
@@ -143,7 +143,77 @@ classDiagram
 
 ---
 
-## 3. Séquence : archiver une bouteille avec une évaluation
+## 3. Diagramme de classes (services et persistance)
+
+Les services contiennent la logique d'une action (vérifier, puis enregistrer). Ils ne
+contiennent aucun SQL : chaque service appelle les classes d'accès aux données (DAO)
+de `persistance.py`, une par table. Seuls les liens et les méthodes principaux sont dessinés.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class CompteService {
+        +creer_compte(identifiant, email, mot_de_passe)
+        +authentifier(identifiant, mot_de_passe)
+        +modifier_profil(utilisateur_id, email, nouveau_mot_de_passe)
+    }
+    class CaveService {
+        +creer_etagere(utilisateur_id, nom, capacite)
+        +ajouter_bouteilles(utilisateur_id, etagere_id, vin_id, quantite, prix_achat)
+        +deplacer_bouteille(utilisateur_id, bouteille_id, etagere_destination_id)
+        +retirer_bouteille(utilisateur_id, bouteille_id)
+        +archiver_bouteille(utilisateur_id, bouteille_id, note, commentaire)
+        +modifier_evaluation(utilisateur_id, evaluation_id, note, commentaire)
+    }
+    class CatalogueService {
+        +creer_ou_trouver_vin(domaine, nom, type_vin, millesime, region)
+        +rechercher_vins(texte, type_vin, tri, ordre)
+        +stock_de(utilisateur_id, texte, type_vin, tri, ordre)
+        +historique(utilisateur_id, tri, ordre)
+        +fiche_vin(vin_id, utilisateur_id)
+    }
+    class UtilisateurDAO {
+        +creer(identifiant, email, mot_de_passe_hash)
+        +trouver(utilisateur_id)
+    }
+    class CaveDAO {
+        +creer(utilisateur_id)
+    }
+    class EtagereDAO {
+        +creer(cave_id, nom, capacite)
+        +trouver_de_utilisateur(utilisateur_id, etagere_id)
+    }
+    class VinDAO {
+        +creer(domaine, nom, type_vin, millesime, region, description, photo, cle_identite)
+        +trouver_par_cle(cle_identite)
+    }
+    class BouteilleDAO {
+        +creer(vin_id, cave_id, etagere_id, prix_achat, date_ajout)
+        +trouver_de_utilisateur(utilisateur_id, bouteille_id)
+        +enregistrer_archivage(bouteille)
+    }
+    class EvaluationDAO {
+        +creer(bouteille_id, note, commentaire)
+        +historique_de(utilisateur_id, tri, ordre)
+    }
+
+    CompteService ..> UtilisateurDAO
+    CompteService ..> CaveDAO
+    CaveService ..> EtagereDAO
+    CaveService ..> BouteilleDAO
+    CaveService ..> EvaluationDAO
+    CatalogueService ..> VinDAO
+    CatalogueService ..> BouteilleDAO
+    CatalogueService ..> EvaluationDAO
+```
+
+Une flèche pointillée signifie « utilise ». Les services manipulent aussi les classes de
+`models.py` (`Etagere`, `Bouteille`, `Evaluation`...) pour appliquer les règles métier.
+
+---
+
+## 4. Séquence : archiver une bouteille avec une évaluation
 
 ```mermaid
 sequenceDiagram
@@ -178,7 +248,7 @@ Les deux écritures (bouteille + évaluation) sont dans **une seule transaction*
 
 ---
 
-## 4. Séquence : ajouter plusieurs bouteilles identiques
+## 5. Séquence : ajouter plusieurs bouteilles identiques
 
 ```mermaid
 sequenceDiagram
@@ -212,7 +282,7 @@ sequenceDiagram
 
 ---
 
-## 5. Annexe : schéma relationnel (base SQLite)
+## 6. Annexe : schéma relationnel (base SQLite)
 
 Ce n'est pas un diagramme UML, mais il montre les tables réelles de `schema.sql`.
 
