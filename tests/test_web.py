@@ -5,12 +5,13 @@ requêtes à l'application sans lancer de serveur.
 """
 import pytest
 
-from app import create_app
+from app import app
 
 
 @pytest.fixture
 def client(tmp_path):
-    app = create_app(tmp_path / "test.db", {"TESTING": True, "SECRET_KEY": "test"})
+    # On remplace le fichier de la base par un fichier temporaire, propre à ce test
+    app.config.update(BASE=tmp_path / "test.db", TESTING=True, SECRET_KEY="test")
     return app.test_client()
 
 

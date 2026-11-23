@@ -1,5 +1,5 @@
 """Test de persistance : les données survivent à un "redémarrage" de l'application."""
-from db import get_connection, init_db
+from persistance import BaseDeDonnees
 from services import CompteService, CaveService, CatalogueService
 
 
@@ -8,24 +8,22 @@ def test_donnees_conservees_apres_redemarrage(tmp_path):
     fichier = tmp_path / "test_macave.db"
 
     # --- 1re "exécution" de l'application : on crée des données puis on ferme
-    conn = get_connection(fichier)
-    init_db(conn)
-    alice = CompteService(conn).creer_compte("alice", "alice@example.fr", "motdepasse1")
-    cave = CaveService(conn)
+    bd = BaseDeDonnees(fichier)
+    alice = CompteService(bd).creer_compte("alice", "alice@example.fr", "motdepasse1")
+    cave = CaveService(bd)
     etagere = cave.creer_etagere(alice.id, "Rouges", 10)
-    vin = CatalogueService(conn).creer_ou_trouver_vin("Dom", "Cuvée", "rouge", 2015, "Bordeaux")
+    vin = CatalogueService(bd).creer_ou_trouver_vin("Dom", "Cuvée", "rouge", 2015, "Bordeaux")
     ids = cave.ajouter_bouteilles(alice.id, etagere.id, vin.id, 3, 15)
     cave.archiver_bouteille(alice.id, ids[0], 16, "Très bon")
-    conn.close()
+    bd.fermer()
 
-    # --- 2e exécution : nouvelle connexion sur le même fichier, init_db relancé
-    conn = get_connection(fichier)
-    init_db(conn)                       # ne doit ni échouer ni effacer les données
-    cave = CaveService(conn)
-    catalogue = CatalogueService(conn)
+    # --- 2e exécution : on rouvre le même fichier (les tables sont recréées "si besoin")
+    bd = BaseDeDonnees(fichier)         # ne doit ni échouer ni effacer les données
+    cave = CaveService(bd)
+    catalogue = CatalogueService(bd)
 
-    assert CompteService(conn).authentifier("alice", "motdepasse1").id == alice.id
+    assert CompteService(bd).authentifier("alice", "motdepasse1").id == alice.id
     assert cave.etageres_de(alice.id)[0].occupation == 2          # 2 en stock
     assert len(catalogue.historique(alice.id)) == 1               # 1 dégustation
     assert catalogue.fiche_vin(vin.id, alice.id)["vin"].note_moyenne == 16
-    conn.close()
+    bd.fermer()
