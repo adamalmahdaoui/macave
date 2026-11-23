@@ -63,9 +63,17 @@ sont fictifs, uniquement pour la démonstration : ne pas réutiliser ces mots de
 python -m pytest -v
 ```
 
-Les tests couvrent les règles métier (capacité, retrait, déplacement,
-archivage, moyenne), le contrôle d'accès, les données invalides, la persistance
-après redémarrage et les pages web.
+23 tests, dans `tests/`. Ils couvrent :
+
+- les règles métier : capacité, nom d'étagère unique, retrait, déplacement,
+  archivage avec note obligatoire, moyenne des notes, doublons de vins ;
+- le contrôle d'accès : un utilisateur ne peut pas lire ni modifier les données d'un autre ;
+- la validation des notes (hors de 0 à 20, décimale, texte) ;
+- la persistance : les données restent après un redémarrage ;
+- les pages web : accès protégé, affichage des pages, message en cas de capacité dépassée.
+
+Non testés : la validation détaillée des autres champs (prix, quantité, millésime),
+les tris et la recherche.
 
 ## Architecture
 
