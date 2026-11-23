@@ -47,6 +47,14 @@ def test_deplacement_vers_une_etagere_pleine_refuse(cave, alice, etagere, vin):
         cave.deplacer_bouteille(alice.id, ids[1], petite.id)
 
 
+def test_deplacement_met_a_jour_les_deux_etageres(cave, alice, etagere, vin):
+    blancs = cave.creer_etagere(alice.id, "Blancs", 6)
+    ids = cave.ajouter_bouteilles(alice.id, etagere.id, vin.id, 3, 10)   # Rouges : 3/10
+    cave.deplacer_bouteille(alice.id, ids[0], blancs.id)
+    assert occupation(cave, alice, etagere) == 2       # une de moins sur Rouges
+    assert occupation(cave, alice, blancs) == 1        # une de plus sur Blancs
+
+
 def test_retrait_d_un_exemplaire_parmi_cinq(cave, catalogue, alice, etagere, vin):
     ids = cave.ajouter_bouteilles(alice.id, etagere.id, vin.id, 5, 10)
     cave.retirer_bouteille(alice.id, ids[0])
@@ -101,6 +109,15 @@ def test_acces_refuse_aux_donnees_d_un_autre_utilisateur(cave, alice, bob, etage
         cave.contenu_etagere(bob.id, etagere.id)
     with pytest.raises(AccesInterdit):
         cave.retirer_bouteille(bob.id, ids[0])
+
+
+def test_evaluations_visibles_par_les_deux_comptes(cave, catalogue, alice, bob, etagere, vin):
+    ids = cave.ajouter_bouteilles(alice.id, etagere.id, vin.id, 1, 10)
+    cave.archiver_bouteille(alice.id, ids[0], 18, "Superbe")
+    avis_bob = catalogue.fiche_vin(vin.id, bob.id)["evaluations"]
+    assert avis_bob == catalogue.fiche_vin(vin.id, alice.id)["evaluations"]   # mêmes avis
+    assert avis_bob[0]["note"] == 18 and avis_bob[0]["auteur"] == "alice"
+    assert catalogue.fiche_vin(vin.id, bob.id)["mes_exemplaires"] == []      # pas la cave d'Alice
 
 
 @pytest.mark.parametrize("note", [-1, 21, 12.5, "abc"])

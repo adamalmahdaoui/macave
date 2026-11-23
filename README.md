@@ -18,13 +18,32 @@ persistance, deux séquences, schéma relationnel) sont dans [docs/UML.md](docs/
 
 Python 3.9 ou plus récent.
 
+Sous Windows :
+
 ```bash
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Sous Linux ou macOS, activer l'environnement avec `source venv/bin/activate`.
+Si PowerShell refuse `venv\Scripts\activate` (« l'exécution de scripts est désactivée »),
+utiliser directement le Python de l'environnement, sans l'activer :
+
+```bash
+venv\Scripts\python -m pip install -r requirements.txt
+venv\Scripts\python app.py
+```
+
+Sous Linux ou macOS, la commande s'appelle souvent `python3` :
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+Sur Ubuntu ou Debian, si la création de l'environnement échoue, installer d'abord le
+paquet `python3-venv` (`sudo apt install python3-venv`).
 
 ## Initialiser la base
 
@@ -63,11 +82,13 @@ sont fictifs, uniquement pour la démonstration : ne pas réutiliser ces mots de
 python -m pytest -v
 ```
 
-23 tests, dans `tests/`. Ils couvrent :
+25 tests, dans `tests/`. Ils couvrent :
 
-- les règles métier : capacité, nom d'étagère unique, retrait, déplacement,
-  archivage avec note obligatoire, moyenne des notes, doublons de vins ;
-- le contrôle d'accès : un utilisateur ne peut pas lire ni modifier les données d'un autre ;
+- les règles métier : capacité, nom d'étagère unique, retrait, déplacement (occupation des
+  deux étagères mise à jour, refus vers une étagère pleine), archivage avec note obligatoire,
+  moyenne des notes, doublons de vins ;
+- le contrôle d'accès : un utilisateur ne peut pas lire ni modifier les données d'un autre,
+  mais les évaluations d'un vin sont visibles par tous les comptes ;
 - la validation des notes (hors de 0 à 20, décimale, texte) ;
 - la persistance : les données restent après un redémarrage ;
 - les pages web : accès protégé, affichage des pages, message en cas de capacité dépassée.
@@ -92,8 +113,6 @@ ni SQL ni Flask : les règles se testent avec pytest, sans serveur web.
 
 Chaque action qui écrit dans la base est dans un bloc `with bd.conn:` (transaction
 SQLite) : si une erreur survient, rien n'est enregistré.
-
-Une explication pas à pas du code, pour l'oral, est dans [docs/EXPLICATION.md](docs/EXPLICATION.md).
 
 ## Modèle relationnel
 

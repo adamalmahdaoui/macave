@@ -222,3 +222,6 @@ __marimo__/
 # MaCave : base locale et photos envoyees (jamais dans le depot)
 macave.db
 static/uploads/
+
+# Notes personnelles pour l'oral : gardees sur le PC, pas dans le depot
+docs/EXPLICATION.md
