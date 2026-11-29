@@ -2,12 +2,14 @@
 {% from "_outils.html" import filtres, type_vin, note %}
 {% block titre %}Catalogue{% endblock %}
 
+{# Catalogue : tous les vins, visibles par tous les utilisateurs connectés. #}
 {% block content %}
 <div class="titre-page">
     <h1>Catalogue partagé</h1>
     <a href="{{ url_for('nouveau_vin') }}" class="bouton">Ajouter une référence</a>
 </div>
 
+{# Recherche, filtre et tri : même macro que pour le stock (_outils.html) #}
 {{ filtres(url_for('page_catalogue'), choix_tri_vins, q, type_vin, tri, ordre, types_vin) }}
 
 <div class="tableau-defile">

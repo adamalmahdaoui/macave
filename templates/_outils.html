@@ -10,6 +10,7 @@
     {% if etagere.capacite <= 120 %}
         <div class="casier {% if etagere.capacite > 40 %}grand{% endif %}"
              role="img" aria-label="{{ etagere.occupation }} places occupées sur {{ etagere.capacite }}">
+            {# Un <span> par place ; la classe "pleine" le colorie en bordeaux #}
             {% for i in range(etagere.capacite) %}<span{% if i < etagere.occupation %} class="pleine"{% endif %}></span>{% endfor %}
         </div>
     {% else %}
@@ -24,6 +25,7 @@
 {% macro note(valeur) %}<span class="note {% if valeur is none %}absente{% endif %}">{{ valeur | note_moyenne }}</span>{% endmacro %}
 
 {# Formulaire de recherche, filtre par type et tri, commun au stock et au catalogue. #}
+{# method="get" : les choix vont dans l'adresse, lus par lire_filtres() dans app.py #}
 {% macro filtres(action, choix_tri, q, type_vin, tri, ordre, types_vin) %}
 <form method="get" action="{{ action }}" class="bloc filtres">
     <div class="champ">
@@ -67,6 +69,7 @@
 <details class="actions-bouteille">
     <summary>Gérer</summary>
 
+    {# 1. Changer le prix de cet exemplaire #}
     <form method="post" action="{{ url_for('modifier_prix_bouteille', bouteille_id=bouteille_id) }}" class="action">
         {% if etagere_origine %}<input type="hidden" name="etagere_origine" value="{{ etagere_origine }}">{% endif %}
         <div class="action-ligne">
@@ -78,6 +81,7 @@
         </div>
     </form>
 
+    {# 2. Déplacer : on propose toutes les étagères sauf celle où la bouteille est déjà #}
     {% set destinations = etageres | rejectattr('id', 'equalto', etagere_actuelle_id) | list %}
     {% if destinations %}
     <form method="post" action="{{ url_for('deplacer_bouteille', bouteille_id=bouteille_id) }}" class="action">
@@ -96,6 +100,7 @@
     </form>
     {% endif %}
 
+    {# 3. Archiver après dégustation, avec une note obligatoire #}
     <form method="post" action="{{ url_for('archiver_bouteille', bouteille_id=bouteille_id) }}" class="action">
         {% if etagere_origine %}<input type="hidden" name="etagere_origine" value="{{ etagere_origine }}">{% endif %}
         <div class="champ">
@@ -109,6 +114,7 @@
         <button type="submit" class="bouton petit">Archiver après dégustation</button>
     </form>
 
+    {# 4. Retirer définitivement (le navigateur demande une confirmation) #}
     <form method="post" action="{{ url_for('retirer_bouteille', bouteille_id=bouteille_id) }}" class="action"
           onsubmit="return confirm('Retirer définitivement cette bouteille ? Elle ne sera pas dans l\'historique.')">
         {% if etagere_origine %}<input type="hidden" name="etagere_origine" value="{{ etagere_origine }}">{% endif %}

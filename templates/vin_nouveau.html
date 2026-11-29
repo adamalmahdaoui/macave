@@ -10,6 +10,8 @@
     {# Anti-doublon : même domaine, nom, type, millésime et région, sans tenir compte des majuscules,
        accents et espaces (Vin.calculer_cle). #}
 
+    {# enctype multipart/form-data : obligatoire pour envoyer un fichier (la photo).
+       valeurs.get(...) : en cas d'erreur, on remet ce qui avait été tapé. #}
     <form action="{{ url_for('nouveau_vin') }}" method="post" enctype="multipart/form-data" class="bloc">
         <div class="ligne-champs deux">
             <div class="champ">

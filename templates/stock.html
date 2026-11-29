@@ -2,12 +2,14 @@
 {% from "_outils.html" import filtres, type_vin, note, actions_bouteille %}
 {% block titre %}Mon stock{% endblock %}
 
+{# Mon stock : une ligne par bouteille en stock, avec recherche, filtre et tri. #}
 {% block content %}
 <div class="titre-page">
     <h1>Mon stock</h1>
     <p class="discret">{{ bouteilles | length }} bouteille(s)</p>
 </div>
 
+{# Recherche, filtre et tri : macro commune avec le catalogue (_outils.html) #}
 {{ filtres(url_for('page_stock'), choix_tri_stock, q, type_vin, tri, ordre, types_vin) }}
 
 <div class="tableau-defile">
@@ -40,6 +42,7 @@
                 <td>{{ actions_bouteille(b.bouteille_id, b.prix_achat, b.etagere_id, etageres) }}</td>
             </tr>
             {% else %}
+            {# Liste vide : message différent selon qu'on a cherché quelque chose ou non #}
             <tr><td colspan="8" class="vide">
                 {% if q or type_vin %}Aucune bouteille ne correspond à cette recherche.
                 {% else %}Votre stock est vide. Ajoutez des bouteilles depuis une <a href="{{ url_for('liste_etageres') }}">étagère</a>.{% endif %}
@@ -49,5 +52,5 @@
     </table>
 </div>
 {# Une ligne par exemplaire : le tri par prix utilise le prix propre à chaque bouteille.
-   Valeurs absentes (vin sans millésime, vin non évalué) : toujours en fin de liste (_clause_tri dans persistance.py). #}
+   Valeurs absentes (vin sans millésime, vin non évalué) : toujours en fin de liste (clause_tri dans persistance.py). #}
 {% endblock %}

@@ -6,6 +6,7 @@
     <h1>Créer un compte</h1>
     <p class="discret">Une cave privée est créée avec votre compte.</p>
 
+    {# minlength, required : simple aide du navigateur ; la vraie vérification est faite par le serveur #}
     <form action="{{ url_for('inscription') }}" method="post" class="bloc">
         <div class="champ">
             <label for="identifiant">Identifiant <span class="obligatoire">*</span></label>

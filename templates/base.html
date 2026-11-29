@@ -1,3 +1,4 @@
+{# Modèle commun : toutes les pages s'insèrent dans le bloc "content" plus bas. #}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -19,6 +20,7 @@
 <header class="entete">
     <div class="contenu">
         <a class="marque" href="{{ url_for('accueil') }}">MaCave</a>
+        {# Le menu n'apparaît que si quelqu'un est connecté #}
         {% if utilisateur %}
             <nav aria-label="Menu principal">
                 <ul class="menu">
@@ -29,6 +31,7 @@
             </nav>
             <div class="compte">
                 <a href="{{ url_for('profil') }}">{{ utilisateur.identifiant }}</a>
+                {# Se déconnecter = un petit formulaire POST, pas un simple lien #}
                 <form action="{{ url_for('deconnexion') }}" method="post">
                     <button type="submit" class="bouton petit">Se déconnecter</button>
                 </form>
@@ -43,6 +46,7 @@
         <div class="message {{ categorie }}" role="{{ 'alert' if categorie == 'danger' else 'status' }}">{{ message }}</div>
     {% endfor %}
 
+    {# Ici s'insère le contenu propre à chaque page #}
     {% block content %}{% endblock %}
 </main>
 

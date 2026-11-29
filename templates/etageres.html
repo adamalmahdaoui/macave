@@ -2,6 +2,7 @@
 {% from "_outils.html" import casier %}
 {% block titre %}Mes étagères{% endblock %}
 
+{# Liste de mes étagères (chacune avec son casier) et formulaire pour en créer une. #}
 {% block content %}
 <div class="titre-page">
     <h1>Mes étagères</h1>
@@ -21,6 +22,7 @@
     <p class="bloc">Vous n'avez pas encore d'étagère. Créez la première ci-dessous.</p>
 {% endif %}
 
+{# Nom unique dans la cave (R2) : c'est le serveur qui vérifie #}
 <form action="{{ url_for('creer_etagere') }}" method="post" class="bloc moyen">
     <h2>Nouvelle étagère</h2>
     <div class="ligne-champs deux">

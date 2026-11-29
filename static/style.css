@@ -2,6 +2,7 @@
    Couleurs inspirées d'une cave : pierre claire, verre de bouteille, lie de vin.
    Aucune bibliothèque externe : le site garde son style sans connexion Internet. */
 
+/* Les couleurs sont définies une seule fois ici, puis utilisées partout avec var(--nom). */
 :root {
     --pierre: #E9ECE6;      /* fond de page */
     --papier: #FBFBF8;      /* fond des blocs */
@@ -69,6 +70,7 @@ main.contenu { padding-top: 2rem; padding-bottom: 4rem; }
 .titre-page h1 { margin: 0; }
 .retour { display: inline-block; margin-bottom: 1rem; }
 .colonnes { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+/* @media : règle appliquée seulement sur un écran assez large ; sur téléphone, une seule colonne */
 @media (min-width: 860px) { .colonnes { grid-template-columns: 5fr 7fr; } }
 
 /* ---------------------------------------------------------- messages */
@@ -197,4 +199,5 @@ dl.fiche dd { margin: 0; }
 /* ---------------------------------------------------------- page d'erreur */
 .erreur-code { font-family: var(--titre); font-size: 4rem; color: var(--lie); margin: 0; }
 
+/* Pas d'animation pour les personnes qui l'ont désactivée dans leur système */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

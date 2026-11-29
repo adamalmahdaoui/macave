@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block titre %}Erreur {{ code }}{% endblock %}
 
+{# Page d'erreur commune : 404 (introuvable) ou 413 (fichier trop gros). #}
 {% block content %}
 <div class="etroit">
     <p class="erreur-code">{{ code }}</p>

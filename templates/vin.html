@@ -2,6 +2,7 @@
 {% from "_outils.html" import type_vin %}
 {% block titre %}{{ fiche.vin.domaine }}{% endblock %}
 
+{# Fiche d'un vin : visible par tous ; seule la partie « Mes exemplaires » est privée. #}
 {% block content %}
 <a href="{{ url_for('page_catalogue') }}" class="retour">Retour au catalogue</a>
 
@@ -11,9 +12,11 @@
 
 <div class="colonnes">
     <section class="bloc">
+        {# La photo n'existe que si elle a été envoyée à la création de la référence #}
         {% if fiche.vin.photo %}
             <img src="{{ url_for('static', filename=fiche.vin.photo) }}" class="etiquette" alt="Étiquette de {{ fiche.vin.domaine }}, {{ fiche.vin.nom }}">
         {% endif %}
+        {# Filtre note_moyenne (app.py) : « Non évalué » si personne n'a encore noté ce vin #}
         <p class="moyenne">{{ fiche.vin.note_moyenne | note_moyenne }}</p>
         <p class="discret">Moyenne de {{ fiche.nb_evaluations }} dégustation(s) de la communauté.</p>
         <dl class="fiche">
@@ -37,6 +40,7 @@
             {% endif %}
 
             {% if etageres %}
+            {# depuis=vin : après l'ajout, le serveur revient sur cette fiche #}
             <form action="{{ url_for('ajouter_bouteilles') }}" method="post">
                 <input type="hidden" name="vin_id" value="{{ fiche.vin.id }}">
                 <input type="hidden" name="depuis" value="vin">
@@ -66,6 +70,7 @@
         </section>
 
         <section class="bloc">
+            {# Avis de tous : on montre l'auteur, jamais sa cave ni ses prix #}
             <h2>Avis de la communauté</h2>
             <ul class="avis">
                 {% for e in fiche.evaluations %}

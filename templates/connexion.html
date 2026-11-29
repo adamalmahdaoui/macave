@@ -6,6 +6,7 @@
     <h1>Ouvrir ma cave</h1>
     <p class="discret">Votre stock reste privé. Le catalogue et les avis de dégustation sont partagés.</p>
 
+    {# Envoyé en POST à la route connexion de app.py, qui vérifie le mot de passe #}
     <form action="{{ url_for('connexion') }}" method="post" class="bloc">
         <div class="champ">
             <label for="identifiant">Identifiant</label>

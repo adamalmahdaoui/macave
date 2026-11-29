@@ -2,12 +2,14 @@
 {% from "_outils.html" import type_vin %}
 {% block titre %}Historique{% endblock %}
 
+{# Mes dégustations : mes bouteilles archivées avec ma note, triables. #}
 {% block content %}
 <div class="titre-page">
     <h1>Mes dégustations</h1>
     <p class="discret">Historique privé. Seuls la note et le commentaire sont visibles par les autres.</p>
 </div>
 
+{# Formulaire en GET : le tri apparaît dans l'adresse (?tri=...&ordre=...) #}
 <form method="get" action="{{ url_for('page_historique') }}" class="bloc filtres">
     <div class="champ">
         <label for="tri">Trier par</label>
@@ -52,6 +54,7 @@
                 <td><span class="note">{{ d.note }}/20</span></td>
                 <td>
                     {% if d.commentaire %}{{ d.commentaire }}{% else %}<span class="discret">Pas de commentaire</span>{% endif %}
+                    {# <details> : petit bloc qui s'ouvre au clic, sans JavaScript (R12 : ma note seulement) #}
                     <details style="margin-top:.5rem">
                         <summary>Modifier</summary>
                         <form action="{{ url_for('modifier_evaluation', evaluation_id=d.evaluation_id) }}" method="post">

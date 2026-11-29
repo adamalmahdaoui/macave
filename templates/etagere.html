@@ -2,6 +2,7 @@
 {% from "_outils.html" import casier, type_vin, actions_bouteille %}
 {% block titre %}{{ etagere.nom }}{% endblock %}
 
+{# Page d'une étagère : casier, bouteilles, ajout, modification et suppression. #}
 {% block content %}
 <a href="{{ url_for('liste_etageres') }}" class="retour">Retour aux étagères</a>
 
@@ -14,6 +15,7 @@
     <p class="discret">{{ etagere.places_libres() }} place(s) libre(s).</p>
 </section>
 
+{# Une ligne par bouteille ; le menu « Gérer » vient de la macro actions_bouteille (_outils.html) #}
 <h2>Bouteilles sur cette étagère</h2>
 <div class="tableau-defile" style="margin-bottom:1.5rem">
     <table>
@@ -45,6 +47,7 @@
     </table>
 </div>
 
+{# Le champ caché etagere_id dit au serveur sur quelle étagère ajouter #}
 <form action="{{ url_for('ajouter_bouteilles') }}" method="post" class="bloc">
     <h2>Ajouter des bouteilles identiques</h2>
     <input type="hidden" name="etagere_id" value="{{ etagere.id }}">
@@ -73,6 +76,7 @@
 </form>
 
 <div class="colonnes">
+    {# Pas de minimum imposé à l'occupation ici : c'est le serveur qui refuse (R4), avec un message #}
     <form action="{{ url_for('modifier_etagere', etagere_id=etagere.id) }}" method="post" class="bloc">
         <h2>Modifier l'étagère</h2>
         <div class="champ">
@@ -87,6 +91,7 @@
         <button type="submit" class="bouton secondaire">Enregistrer</button>
     </form>
 
+    {# Bouton toujours actif : si l'étagère n'est pas vide, le serveur refuse et explique pourquoi (R5) #}
     <form action="{{ url_for('supprimer_etagere', etagere_id=etagere.id) }}" method="post" class="bloc"
           onsubmit="return confirm('Supprimer cette étagère ?')">
         <h2>Supprimer l'étagère</h2>

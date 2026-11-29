@@ -5,6 +5,7 @@
 <div class="etroit">
     <h1>Mon profil</h1>
 
+    {# Identifiant affiché mais pas modifiable ; mot de passe vide = on garde l'ancien #}
     <form action="{{ url_for('profil') }}" method="post" class="bloc">
         <div class="champ">
             <label for="identifiant">Identifiant <span class="aide">Ne peut pas être modifié.</span></label>

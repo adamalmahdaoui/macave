@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block titre %}Tableau de bord{% endblock %}
 
+{# Tableau de bord : les 5 indicateurs du sujet, calculés par la classe Cave. #}
 {% block content %}
 <div class="titre-page">
     <h1>La cave de {{ utilisateur.identifiant }}</h1>
@@ -13,6 +14,7 @@
     <div>
         <dt>Occupation globale</dt>
         <dd>
+            {# Sans étagère, la valeur est None : on affiche un texte au lieu de diviser par zéro #}
             {% if bord.occupation_globale is not none %}
                 {{ bord.occupation_globale | string | replace('.', ',') }} %
             {% else %}
@@ -23,6 +25,7 @@
     <div><dt>Valeur du stock</dt><dd>{{ bord.valeur_stock | euros }}</dd></div>
 </dl>
 
+{# Aucune étagère : on invite à en créer une ; sinon, des raccourcis #}
 {% if bord.nombre_etageres == 0 %}
     <div class="bloc">
         <h2>Commencez par une étagère</h2>
