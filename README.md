@@ -11,8 +11,9 @@ tous les utilisateurs connectés.
 Technologies : Python 3, Flask, SQLite, Jinja2, HTML et CSS (sans bibliothèque
 externe), pytest.
 
-Les diagrammes UML (cas d'utilisation, classes métier, classes services et
-persistance, deux séquences, schéma relationnel) sont dans [docs/UML.md](docs/UML.md).
+Les diagrammes UML sont dans [docs/uml/](docs/uml/README.md), un fichier par diagramme :
+cas d'utilisation, classes métier, classes services et persistance, deux séquences,
+et le schéma relationnel en annexe.
 
 ## Installation
 
